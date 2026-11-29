@@ -107,9 +107,10 @@ defs() {
 	printf 'def me: %s; def since: %s; def reviewers: %s;\n' "$(jstr "$ME")" "$(jstr "$SINCE")" "$REVIEWERS"
 	cat <<'JQ'
 def login: (.author // {}).login;
-def ours: login == me and ((.body // "") | test("<!-- forge -->\\s*\\z"));
+def ends(marker): (.body // "") | test(marker + "\\s*\\z");
+def ours: login == me and ends("<!-- forge -->");
 def decision: ours and (.body | contains("Needs your decision:"));
-def marked: (.body // "") | test("<!-- forge-review -->\\s*\\z");
+def marked: ends("<!-- forge-review -->");
 def peer: login != me or marked;
 def kind:
   login as $l | (.body // "") as $b
@@ -151,11 +152,12 @@ F_PRIOR='.data.repository.pullRequest
 | ([.reviews.nodes[] | select(login == me and marked)] | sort_by(.submittedAt) | last) as $r
 | select($r != null)
 | {kind: "review", at: $r.submittedAt, sha: ($r.commit // {}).oid, url: $r.url},
-  (.reviewThreads.nodes[] | select(.comments.nodes[0] | login == me and marked)
+  (.reviewThreads.nodes[] | select(.opener.nodes[0] | login == me and marked)
     | {kind: "finding", id, path, line, outdated: .isOutdated, resolved: .isResolved,
        comments: [.comments.nodes[] | {author: login, body, url}]})'
 
-Q_FEEDBACK='query($owner: String!, $repo: String!, $pr: Int!) {
+# One query serves feedback and prior-review
+Q_PR='query($owner: String!, $repo: String!, $pr: Int!) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $pr) {
       reviewThreads(first: 100) {
@@ -165,6 +167,9 @@ Q_FEEDBACK='query($owner: String!, $repo: String!, $pr: Int!) {
           path
           line
           id
+          opener: comments(first: 1) {
+            nodes { body author { login } }
+          }
           comments(last: 20) {
             nodes { id body author { login } url }
           }
@@ -174,29 +179,7 @@ Q_FEEDBACK='query($owner: String!, $repo: String!, $pr: Int!) {
         nodes { body url isMinimized author { login __typename } }
       }
       reviews(last: 100) {
-        nodes { body url state isMinimized author { login __typename } }
-      }
-    }
-  }
-}'
-
-Q_PRIOR='query($owner: String!, $repo: String!, $pr: Int!) {
-  repository(owner: $owner, name: $repo) {
-    pullRequest(number: $pr) {
-      reviewThreads(first: 100) {
-        nodes {
-          isResolved
-          isOutdated
-          path
-          line
-          id
-          comments(first: 50) {
-            nodes { body author { login } url }
-          }
-        }
-      }
-      reviews(last: 100) {
-        nodes { body url submittedAt author { login } commit { oid } }
+        nodes { body url state isMinimized submittedAt author { login __typename } commit { oid } }
       }
     }
   }
@@ -338,13 +321,13 @@ cmd_reviews() {
 cmd_feedback() {
 	need_me
 	gh api graphql --hostname "$HOST" -f owner="$OWNER" -f repo="$REPO" -F pr="$NUM" \
-		-f query="$Q_FEEDBACK" --jq "$(defs)$F_FEEDBACK" || exit 2
+		-f query="$Q_PR" --jq "$(defs)$F_FEEDBACK" || exit 2
 }
 
 cmd_prior_review() {
 	need_me
 	gh api graphql --hostname "$HOST" -f owner="$OWNER" -f repo="$REPO" -F pr="$NUM" \
-		-f query="$Q_PRIOR" --jq "$(defs)$F_PRIOR" || exit 2
+		-f query="$Q_PR" --jq "$(defs)$F_PRIOR" || exit 2
 }
 
 CMD=${1:-}

@@ -1,9 +1,53 @@
-{"data":{"repository":{"pullRequest":{
- "reviews":{"nodes":[
-  {"author":{"login":"octo"},"submittedAt":"2026-11-05T15:30:00Z","url":"https://github.com/acme/app/pull/7#pullrequestreview-5","commit":null,"body":"Looks fine."}
- ]},
- "reviewThreads":{"nodes":[
-  {"id":"T_person_on_shared_login","isResolved":false,"isOutdated":false,"path":"c.ts","line":3,"comments":{"nodes":[
-   {"author":{"login":"forge-bot"},"url":"https://github.com/acme/app/pull/7#discussion_r4","body":"Please rename this.\n\n<!-- forge-review -->"}]}}
- ]}
-}}}}
+{
+ "data": {
+  "repository": {
+   "pullRequest": {
+    "reviews": {
+     "nodes": [
+      {
+       "author": {
+        "login": "octo"
+       },
+       "submittedAt": "2026-11-05T15:30:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-5",
+       "commit": null,
+       "body": "Looks fine."
+      }
+     ]
+    },
+    "reviewThreads": {
+     "nodes": [
+      {
+       "id": "T_person_on_shared_login",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "c.ts",
+       "line": 3,
+       "comments": {
+        "nodes": [
+         {
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r4",
+          "body": "Please rename this.\n\n<!-- forge-review -->"
+         }
+        ]
+       },
+       "opener": {
+        "nodes": [
+         {
+          "body": "Please rename this.\n\n<!-- forge-review -->",
+          "author": {
+           "login": "forge-bot"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -43,7 +43,7 @@ Follow the [review-delegation](_shared/review-delegation.md) process on that sco
 
 ### Step 3: Refute Each Finding (delegate)
 
-A finding the author's agent acts on costs it a round, so each one is checked by someone who didn't make it. Delegate all findings to one fresh-context sub-agent, which gets the findings and nothing of the reviewer's reasoning. If the runtime has no sub-agents, run the same task yourself as a separate pass, rereading the code for each finding, and say so in the review body.
+A finding the author's agent acts on costs it a round, so each one is checked by someone who didn't make it. With no findings, skip this step. Otherwise delegate all findings to one fresh-context sub-agent, which gets the findings and nothing of the reviewer's reasoning. If the runtime has no sub-agents, run the same task yourself as a separate pass, rereading the code for each finding, and say so in the review body.
 
 > You are checking another reviewer's findings on PR #<PR> at commit `<SHA>` before they are posted. For each finding, try to show it is wrong. Read the whole file at that commit (`git show "<SHA>:<path>"`), the callers and the code the finding names (`git grep -n "<pattern>" <SHA>`), and the diff (`git diff "origin/<BASE>...<SHA>"`). Never check out or run the code. Give each finding one verdict:
 >

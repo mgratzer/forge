@@ -1,19 +1,179 @@
-{"data":{"repository":{"pullRequest":{
- "reviews":{"nodes":[
-  {"author":{"login":"forge-bot"},"submittedAt":"2026-11-05T14:40:00Z","url":"https://github.com/acme/app/pull/7#pullrequestreview-1","commit":{"oid":"aaa"},"body":"**Forge review** of `aaa`: 2 findings\n\n<!-- forge-review -->"},
-  {"author":{"login":"forge-bot"},"submittedAt":"2026-11-05T15:10:00Z","url":"https://github.com/acme/app/pull/7#pullrequestreview-3","commit":{"oid":"bbb"},"body":"**Forge review** of `bbb`: no findings\n\n<!-- forge-review -->\n"},
-  {"author":{"login":"forge-bot"},"submittedAt":"2026-11-05T15:20:00Z","url":"https://github.com/acme/app/pull/7#pullrequestreview-4","commit":{"oid":"ccc"},"body":"Fixed in `ccc`.\n\n<!-- forge -->"},
-  {"author":{"login":"octo"},"submittedAt":"2026-11-05T15:30:00Z","url":"https://github.com/acme/app/pull/7#pullrequestreview-5","commit":{"oid":"ccc"},"body":"Someone else quoting the marker.\n\n<!-- forge-review -->"}
- ]},
- "reviewThreads":{"nodes":[
-  {"id":"T_fixed","isResolved":true,"isOutdated":true,"path":"a.ts","line":null,"comments":{"nodes":[
-   {"author":{"login":"forge-bot"},"url":"https://github.com/acme/app/pull/7#discussion_r1","body":"**[P1] Guard the empty list**\n\n`first()` throws on `[]`.\n\n<!-- forge-review -->"},
-   {"author":{"login":"forge-bot"},"url":"https://github.com/acme/app/pull/7#discussion_r2","body":"Fixed in `bbb`.\n\n<!-- forge -->"}]}},
-  {"id":"T_unanswered","isResolved":false,"isOutdated":false,"path":"b.ts","line":12,"comments":{"nodes":[
-   {"author":{"login":"forge-bot"},"url":"https://github.com/acme/app/pull/7#discussion_r3","body":"**[P2] Drop the unused export**\n\nNothing imports `helper`.\n\n<!-- forge-review -->"}]}},
-  {"id":"T_person_on_shared_login","isResolved":false,"isOutdated":false,"path":"c.ts","line":3,"comments":{"nodes":[
-   {"author":{"login":"forge-bot"},"url":"https://github.com/acme/app/pull/7#discussion_r4","body":"Please rename this."}]}},
-  {"id":"T_other_reviewer","isResolved":false,"isOutdated":false,"path":"d.ts","line":4,"comments":{"nodes":[
-   {"author":{"login":"octo"},"url":"https://github.com/acme/app/pull/7#discussion_r5","body":"Why sync?\n\n<!-- forge-review -->"}]}}
- ]}
-}}}}
+{
+ "data": {
+  "repository": {
+   "pullRequest": {
+    "reviews": {
+     "nodes": [
+      {
+       "author": {
+        "login": "forge-bot"
+       },
+       "submittedAt": "2026-11-05T14:40:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-1",
+       "commit": {
+        "oid": "aaa"
+       },
+       "body": "**Forge review** of `aaa`: 2 findings\n\n<!-- forge-review -->"
+      },
+      {
+       "author": {
+        "login": "forge-bot"
+       },
+       "submittedAt": "2026-11-05T15:10:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-3",
+       "commit": {
+        "oid": "bbb"
+       },
+       "body": "**Forge review** of `bbb`: no findings\n\n<!-- forge-review -->\n"
+      },
+      {
+       "author": {
+        "login": "forge-bot"
+       },
+       "submittedAt": "2026-11-05T15:20:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-4",
+       "commit": {
+        "oid": "ccc"
+       },
+       "body": "Fixed in `ccc`.\n\n<!-- forge -->"
+      },
+      {
+       "author": {
+        "login": "octo"
+       },
+       "submittedAt": "2026-11-05T15:30:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-5",
+       "commit": {
+        "oid": "ccc"
+       },
+       "body": "Someone else quoting the marker.\n\n<!-- forge-review -->"
+      }
+     ]
+    },
+    "reviewThreads": {
+     "nodes": [
+      {
+       "id": "T_fixed",
+       "isResolved": true,
+       "isOutdated": true,
+       "path": "a.ts",
+       "line": null,
+       "comments": {
+        "nodes": [
+         {
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r1",
+          "body": "**[P1] Guard the empty list**\n\n`first()` throws on `[]`.\n\n<!-- forge-review -->"
+         },
+         {
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r2",
+          "body": "Fixed in `bbb`.\n\n<!-- forge -->"
+         }
+        ]
+       },
+       "opener": {
+        "nodes": [
+         {
+          "body": "**[P1] Guard the empty list**\n\n`first()` throws on `[]`.\n\n<!-- forge-review -->",
+          "author": {
+           "login": "forge-bot"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "T_unanswered",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "b.ts",
+       "line": 12,
+       "comments": {
+        "nodes": [
+         {
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r3",
+          "body": "**[P2] Drop the unused export**\n\nNothing imports `helper`.\n\n<!-- forge-review -->"
+         }
+        ]
+       },
+       "opener": {
+        "nodes": [
+         {
+          "body": "**[P2] Drop the unused export**\n\nNothing imports `helper`.\n\n<!-- forge-review -->",
+          "author": {
+           "login": "forge-bot"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "T_person_on_shared_login",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "c.ts",
+       "line": 3,
+       "comments": {
+        "nodes": [
+         {
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r4",
+          "body": "Please rename this."
+         }
+        ]
+       },
+       "opener": {
+        "nodes": [
+         {
+          "body": "Please rename this.",
+          "author": {
+           "login": "forge-bot"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "id": "T_other_reviewer",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "d.ts",
+       "line": 4,
+       "comments": {
+        "nodes": [
+         {
+          "author": {
+           "login": "octo"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r5",
+          "body": "Why sync?\n\n<!-- forge-review -->"
+         }
+        ]
+       },
+       "opener": {
+        "nodes": [
+         {
+          "body": "Why sync?\n\n<!-- forge-review -->",
+          "author": {
+           "login": "octo"
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}
