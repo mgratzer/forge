@@ -1,0 +1,5 @@
+{"reviews":[
+ {"author":{"login":"forge-bot"},"state":"COMMENTED","submittedAt":"2026-11-05T14:40:00Z","body":"**Forge review** of `bbb`: 1 finding (0 P0, 1 P1, 0 P2)\n\n<!-- forge-review -->"},
+ {"author":{"login":"forge-bot"},"state":"COMMENTED","submittedAt":"2026-11-05T14:45:00Z","body":"Fixed in `ccc`.\n\n<!-- forge -->"},
+ {"author":{"login":"forge-bot"},"state":"COMMENTED","submittedAt":"2026-11-05T14:46:00Z","body":""}
+]}
