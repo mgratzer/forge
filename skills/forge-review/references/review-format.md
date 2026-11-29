@@ -84,5 +84,3 @@ Not addressed: <what the code still does, as file:line>
 <!-- forge-review -->
 REPLY_EOF
 ```
-
-Drop `unresolveReviewThread` for a thread that is already open (`"resolved": false`): GitHub refuses to reopen one.
