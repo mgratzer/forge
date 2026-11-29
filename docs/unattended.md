@@ -61,7 +61,7 @@ An agent that has the forge skills runs it as `/forge-review <pr>`. Any other ag
 agy -p "Read <forge>/skills/forge-review/SKILL.md and follow it for PR 123."   # for example, Antigravity's CLI
 ```
 
-The run needs the network (for `gh` and the fetch) and write access to nothing but a temporary file, so a sandboxed mode that allows the network is enough.
+The run needs the network (for `gh` and the fetch) and writes only what the fetch adds to the checkout's `.git` and one temporary file, so a sandboxed mode that allows the network and writes to the workspace is enough.
 
 Which GitHub account posts decides how the guard sees it:
 

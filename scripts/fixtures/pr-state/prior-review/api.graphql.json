@@ -8,23 +8,23 @@
        "author": {
         "login": "forge-bot"
        },
-       "submittedAt": "2026-11-05T14:40:00Z",
-       "url": "https://github.com/acme/app/pull/7#pullrequestreview-1",
-       "commit": {
-        "oid": "aaa"
-       },
-       "body": "**Forge review** of `aaa`: 2 findings\n\n<!-- forge-review -->"
-      },
-      {
-       "author": {
-        "login": "forge-bot"
-       },
        "submittedAt": "2026-11-05T15:10:00Z",
        "url": "https://github.com/acme/app/pull/7#pullrequestreview-3",
        "commit": {
         "oid": "bbb"
        },
        "body": "**Forge review** of `bbb`: no findings\n\n<!-- forge-review -->\n"
+      },
+      {
+       "author": {
+        "login": "forge-bot"
+       },
+       "submittedAt": "2026-11-05T14:40:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-1",
+       "commit": {
+        "oid": "aaa"
+       },
+       "body": "**Forge review** of `aaa`: 2 findings\n\n<!-- forge-review -->"
       },
       {
        "author": {
@@ -60,13 +60,6 @@
        "line": null,
        "comments": {
         "nodes": [
-         {
-          "author": {
-           "login": "forge-bot"
-          },
-          "url": "https://github.com/acme/app/pull/7#discussion_r1",
-          "body": "**[P1] Guard the empty list**\n\n`first()` throws on `[]`.\n\n<!-- forge-review -->"
-         },
          {
           "author": {
            "login": "forge-bot"

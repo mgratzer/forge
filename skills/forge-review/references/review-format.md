@@ -32,6 +32,8 @@ No praise, no "consider", no second finding in the same comment. A finding from 
 
 Earlier findings: <a> addressed, <b> not addressed, <c> answered, <d> open, <e> disputed   (re-review only)
 
+Could not reopen: <url of each thread>   (only when GitHub refused, see An Earlier Finding)
+
 **Not on a diff line**   (only when there are any)
 - **[P2] <title>**: <the finding's paragraph>
 
@@ -63,7 +65,7 @@ gh api "repos/{owner}/{repo}/pulls/$PR/reviews" --input "$REVIEW_FILE" --jq .htm
 
 - `event` is always `COMMENT`: the reviewer never approves or requests changes, and GitHub refuses both on a PR from the same account.
 - `line` is the line's number in the file at `$SHA`, and it must lie inside a hunk of `git diff "origin/$BASE...$SHA"` (an added or a context line). A finding about something missing goes on the nearest changed line it concerns.
-- `HTTP 422` means GitHub could not place a comment, and the whole review was refused. Move each finding whose line you cannot find in a hunk into the body under **Not on a diff line**, and send it once more.
+- `HTTP 422` means GitHub could not place a comment, and the whole review was refused. Move each finding whose line you cannot find in a hunk into the body under **Not on a diff line**, and send it once more. Refused again, stop and report GitHub's message: something else is in the way, such as a review the same account started on the PR and never submitted.
 
 ## An Earlier Finding
 
@@ -84,3 +86,5 @@ Not addressed: <what the code still does, as file:line>
 <!-- forge-review -->
 REPLY_EOF
 ```
+
+An account without write access may post the reply and be refused the reopen. The reply stands; name the thread in the review body under `Could not reopen`, where the author's agent reads it.

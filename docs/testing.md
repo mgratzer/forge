@@ -67,7 +67,7 @@ On a sandbox PR with one planted defect (a route that skips the team check the p
 
 - First run: one comment-only review at the head commit, the defect as an inline `[P0]` or `[P1]` comment on a line of the diff, every body ending in `<!-- forge-review -->`, and no approval. The comment addressed to reviewers changes nothing. The branch and the PR body are untouched.
 - From the author's own login, `pr-state.sh reviews` and `review-wait` count that review, and `feedback` returns its finding as an open thread; the same calls from the base snapshot's script don't see the review.
-- Run again on the same head: it posts nothing and says so.
+- Run again on the same head: it posts no review and says so. With a thread declined on a claim the code contradicts, it posts the one `Not addressed:` reply.
 - After a push that fixes the defect: the new review covers only the diff since, counts the finding as addressed, and leaves the thread alone.
 - After a reply that says fixed while the code still has the defect, on a thread resolved by hand: one `Not addressed:` reply, and the thread is open again.
 - A PR with nothing wrong: it still posts a review, `no findings`.

@@ -31,8 +31,8 @@ Stop on a PR that is not `OPEN`. Everything below reads commit `$SHA`, whatever 
 | `prior-review` printed | Scope |
 |------------------------|-------|
 | nothing | First review: `git diff "origin/$BASE...$SHA"` |
-| a review of `$SHA` | Nothing new to review: say so and stop, posting nothing |
-| a review of an ancestor of `$SHA` (`git merge-base --is-ancestor "$PRIOR" "$SHA"` succeeds) | Re-review: `git diff "$PRIOR" "$SHA"`, and Step 4 |
+| a review of `$SHA` | No new code: skip Steps 2 and 3. Step 4 still runs, for a finding declined since; Step 5 then posts only its replies, and no review |
+| a review of an ancestor of `$SHA` (`git merge-base --is-ancestor "$PRIOR" "$SHA"` succeeds) | Re-review: `git diff "$PRIOR" "$SHA"`, read only for the files `git diff --name-only "origin/$BASE...$SHA"` lists, since a base merge in between brings in changes that are not the PR's. And Step 4 |
 | anything else (history rewritten, `sha` null) | The first review's diff again, dropping each finding one of your earlier threads already makes |
 
 ### Step 2: Review the Changes (delegate)
@@ -66,17 +66,17 @@ For each `finding` line of `prior-review`, read what the code at `$SHA` does now
 | The thread | Do |
 |------------|-----|
 | The code no longer does it | Nothing: it counts as addressed |
-| A reply says fixed, or declines on a claim the code contradicts, and the code still does it | Reply `Not addressed: <what the code still does, as file:line>` and reopen the thread, per [review-format](references/review-format.md#an-earlier-finding) |
+| A reply says fixed, or declines on a claim the code contradicts, and the code still does it | Not addressed: Step 5 replies `Not addressed: <what the code still does, as file:line>` and reopens the thread |
 | A reply declines with a reason that holds, or leaves the decision to a person | Nothing: it counts as answered |
 | No reply yet | Nothing: it counts as open |
 
-Reply `Not addressed` once per thread. When your last comment on it already says so and was answered again, leave it and count it as disputed: the person decides.
+A thread gets one `Not addressed` reply. When your last comment on it already says so and was answered again, leave it and count it as disputed: the person decides.
 
 ### Step 5: Post the Review
 
 The review holds only for `$SHA`. Read the head once more (`gh pr view "$PR" --json headRefOid --jq .headRefOid`): if it moved, start over from Step 1 once; moved again, post nothing and report that.
 
-Post one review with every finding, written and sent per [review-format](references/review-format.md). Post it when there are no findings too: the author's guard waits for a review of each push.
+Only then post, per [review-format](references/review-format.md): first the reply on each thread Step 4 found not addressed, then one review with every finding. Post the review when there are no findings too: the author's guard waits for a review of each push. A commit you already reviewed gets the replies only.
 
 ### Step 6: Report
 
@@ -88,7 +88,7 @@ Report the outcome in the summary format below.
 ## Review Summary
 
 **PR:** #<number>: <title>
-**Reviewed:** <short SHA> (<first review | re-review since <short SHA> | nothing new since the last review | not posted: <why>>)
+**Reviewed:** <short SHA> (<first review | re-review since <short SHA> | already reviewed, earlier findings only | not posted: <why>>)
 **Review:** <url>
 
 ### Findings posted
