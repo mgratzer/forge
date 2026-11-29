@@ -16,7 +16,7 @@ forge-setup-project → [forge-shape →] forge-create-issue → forge-implement
                                                                         ╰──── forge-ship ────╯╰────────── forge-ship --guard ───────────╯
 ```
 
-`forge-shape` is optional, for ideas too vague to file. `forge-ship` is a composite: it runs implement's process and the review flow it shares with reflect in one invocation. `forge-survey` sits beside the line: it reviews the whole codebase from time to time and records its findings in `docs/surveys/`.
+`forge-shape` is optional, for ideas too vague to file. `forge-ship` is a composite: it runs implement's process and the review flow it shares with reflect in one invocation. `forge-review` is the same review from the other side of the PR: run from another tool or model than the one that wrote the code, it posts a peer review the guard waits for. `forge-survey` sits beside the line: it reviews the whole codebase from time to time and records its findings in `docs/surveys/`.
 
 ## Context limits
 
@@ -50,5 +50,6 @@ How many instructions a skill may hold is a separate limit: see [Instruction Bud
 | Only land merges, by opt-in | The guard never merges. `forge-land` merges only a PR it judged low risk, only with `Auto-merge: low-risk`, and only the judged commit (`--match-head-commit`) | A loop that fixes its own PR must not also approve it. Whether a verdict can stand in for the click is a property of the repository, so it is a project setting rather than a flag |
 | Settings from the PR's base | Guard and land read `## Unattended Shipping` from the base branch, and a PR that changes the section needs review. What `AGENTS.md` calls runtime counts when the base or the PR says so | A change that can edit the settings judging it could narrow the security-sensitive paths or turn on auto-merge for itself |
 | Risk verdict in its own skill | `forge-land` judges in fresh context, tied to the head commit | The session that wrote the code is the worst judge of its risk, and a verdict on an older commit says nothing about the new one. Separate from the guard so it works on any PR |
+| Peer review posted, never returned | `forge-review` posts one comment-only review that ends with the review marker, after a fresh context tried to refute each finding. It reads a pinned commit and never runs the PR's code | The reader is another agent, which acts on a finding without asking, so a wrong one costs a guard round. A reviewer that could approve would be a second owner of the merge decision, which is land's. The marker lets one GitHub account hold both roles |
 | Lens in the plugin, not in the skills | The plugin bundles the skills and `lens/`, which only parses what the skills write. The plugin has no `version`, so installs track commits | The skills stay portable and never call the lens. One version keeps the parser matched to the formats it reads |
 | One seam, launchers outside forge | `FORGE_STATUS_CMD`; forge ships no launcher and no worktree hooks | A launcher or checkout bootstrap fits one person's terminal and projects, and skills must work without one |

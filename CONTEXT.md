@@ -28,11 +28,17 @@ Shared vocabulary used across multiple skills. Terms used in only one skill stay
 
 **Design round**: one brief, the boards drawn for it, and the person's verdict on them, logged with its reason in the spec. See [design-rounds](skills/_shared/design-rounds.md). Unrelated to the guard's **Round**, so always say "design round".
 
-**Reflection**: self-review of current changes before peer review, which is external. A tiny diff the session didn't write is reviewed inline; everything else gets one fresh-context pass by default. Produces Findings.
+**Reflection**: self-review of current changes before peer review. A tiny diff the session didn't write is reviewed inline; everything else gets one fresh-context pass by default. Produces Findings.
 
 **Tiny diff**: roughly ≤2 files and ≤100 changed lines with low risk; reviewed inline only when the session didn't author the changes. See [review-delegation](skills/_shared/review-delegation.md).
 
-**Finding**: one issue surfaced by reflection, severity-tagged P0 to P2 ([rubric](skills/_shared/review-rubric.md)). P3 is not flagged. Each is fixed or becomes a Deferred item.
+**Finding**: one issue surfaced by reflection or by `forge-review`, severity-tagged P0 to P2 ([rubric](skills/_shared/review-rubric.md)). P3 is not flagged. Each is fixed or becomes a Deferred item.
+
+**Peer review**: a review of a PR by someone other than the session that wrote it: a person, a bot, or [forge-review](skills/forge-review/SKILL.md) run from another tool or model. The guard counts one from another login, or one from the agent's own login that ends with the review marker. _Avoid_: "external review".
+
+**Review marker**: `<!-- forge-review -->`, the line that ends everything `forge-review` posts, so a peer review from the author's account is told from the author's own comments. Not the `<!-- forge -->` marker of **Addressed feedback**, which says the author's agent answered.
+
+**Refutation**: `forge-review`'s check of each Finding by a fresh context that tries to show it wrong, before anything is posted. Only upheld and downgraded Findings are posted.
 
 **Deferred item**: a Finding or review-feedback item not addressed in the current PR; becomes a new Issue.
 

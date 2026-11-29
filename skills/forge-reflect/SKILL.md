@@ -102,6 +102,7 @@ Report the findings (Step 2), quality gate results (Step 3), and triage outcomes
 
 ## Related Skills
 
+**Peer review:** `forge-review`, run from another tool or model, reviews the open PR at the same bar and posts its findings there.
 **After review:** Use `forge-address-pr-feedback` to address reviewer feedback.
 
 ## Example Usage

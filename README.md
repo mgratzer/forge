@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Agent skills for structured development with pluggable issue tracking.</strong><br>
-  One workflow. Ten skills. From idea to merged code.
+  One workflow. Eleven skills. From idea to merged code.
 </p>
 
 <p align="center">
@@ -74,6 +74,7 @@ Issues live wherever you keep them: GitHub, a markdown `plan/` folder in the rep
 | Create Issue | `/forge-create-issue` | Plan and create Issues (GitHub, markdown, or another provider) |
 | Implement | `/forge-implement <input>` | Implement from an Issue, plan file, or description, and open the PR |
 | Reflect | `/forge-reflect` | Self-review changes: a PR, a branch, or uncommitted work |
+| Review | `/forge-review [pr]` | Peer-review a PR you didn't write, from another tool or model, and post the findings on it |
 | Address PR Feedback | `/forge-address-pr-feedback` | Address unresolved PR feedback |
 | **Ship** | **`/forge-ship <input>`** | **Implement and review in one go; `--guard` continues through guard and land** |
 | Guard | `/forge-guard [pr]` | Drive an open PR to review-ready; never merges |
