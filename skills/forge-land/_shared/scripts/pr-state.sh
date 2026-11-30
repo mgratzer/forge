@@ -52,9 +52,11 @@
 #
 #   prior-review [<PR>] [--me <login>]
 #     What --me's own peer reviews left, for forge-review's next run. Nothing
-#     when there is none; otherwise the latest one, then every thread --me
-#     opened with a marked comment, one JSON object each:
+#     when there is none; otherwise the latest one, then each of them whose
+#     body holds findings that fit no diff line, then every thread --me opened
+#     with a marked comment, one JSON object each:
 #     {"at","kind":"review","sha","url"}
+#     {"at","body","kind":"body","url"}
 #     {"comments":[{"author","body","url"}],"finding","id","kind":"finding","line","outdated","path","resolved"}
 #     sha: the commit that review covered; null when GitHub no longer has it.
 #     finding: the thread's opening comment; comments: its last 20, which in a
@@ -151,9 +153,11 @@ F_FEEDBACK='.data.repository.pullRequest
        state, decision: decision, body})'
 
 F_PRIOR='.data.repository.pullRequest
-| ([.reviews.nodes[] | select(login == me and marked)] | sort_by(.submittedAt) | last) as $r
+| ([.reviews.nodes[] | select(login == me and marked)] | sort_by(.submittedAt)) as $mine
+| ($mine | last) as $r
 | select($r != null)
 | {kind: "review", at: $r.submittedAt, sha: ($r.commit // {}).oid, url: $r.url},
+  ($mine[] | select(.body | contains("**Not on a diff line**")) | {kind: "body", at: .submittedAt, body, url}),
   (.reviewThreads.nodes[] | select(.opener.nodes[0] | login == me and marked)
     | {kind: "finding", id, path, line, outdated: .isOutdated, resolved: .isResolved,
        finding: .opener.nodes[0].body,

@@ -24,7 +24,7 @@
        "commit": {
         "oid": "aaa"
        },
-       "body": "**Forge review** of `aaa`: 2 findings\n\n<!-- forge-review -->"
+       "body": "**Forge review** of `aaa`: 3 findings\n\n**Not on a diff line**\n- **[P2] Document the route**: `docs/api.md:3` lists no `/tags`.\n\n<!-- forge-review -->"
       },
       {
        "author": {
