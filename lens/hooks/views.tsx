@@ -302,6 +302,7 @@ export const MAP = `forge pipeline
   ship               = implement + self-review
   ship --guard       = implement + review + guard + land, unattended
 
+  review             the other side of a PR: peer-review one you didn't write, from another tool
   survey             beside the pipeline: review the codebase's design from time to time
 
 Every skill reports <state> and <detail> at each stage change: to

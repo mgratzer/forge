@@ -70,7 +70,7 @@ Which GitHub account posts decides how the guard sees it:
 
 With `--report [<file>]` the reviewer posts nothing and returns the same findings as a report, for a PR you'd rather discuss elsewhere or a host that isn't GitHub. It falls back to a report on its own when there is no PR or GitHub can't be reached, so an unattended run never ends empty-handed. A report counts for no wait of the guard: hand it to the author's agent yourself.
 
-Forge ships nothing that starts the reviewer, for the reason it ships no launcher. Start it by hand once the PR is open, from your launcher when `FORGE_STATUS_CMD` reports `waiting`, or from a CI job on the pull request's `opened` and `synchronize` events. A run on a commit it already reviewed posts nothing, so starting it too often costs little. After a push it judges its earlier findings against the new code and reviews only what changed since.
+Forge ships nothing that starts the reviewer, for the reason it ships no launcher. Start it by hand once the PR is open, from your launcher when `FORGE_STATUS_CMD` reports `waiting`, or from a CI job on the pull request's `opened` and `synchronize` events. A CI job needs a user's token for `gh` (a personal access token or a bot account's): the reviewer asks GitHub who it is, which a workflow's default `GITHUB_TOKEN` can't answer. A run on a commit it already reviewed posts no review, so starting it too often costs little. After a push it judges its earlier findings against the new code and reviews only what changed since.
 
 ## Setup
 

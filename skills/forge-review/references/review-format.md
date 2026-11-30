@@ -87,7 +87,7 @@ Not addressed: <what the code still does, as file:line>
 REPLY_EOF
 ```
 
-An account without write access may post the reply and be refused the reopen. The reply stands; name the thread in the review body under `Could not reopen`, where the author's agent reads it.
+An account without write access may post the reply and be refused the reopen. The reply stands; name the thread in the review body under `Could not reopen`, where the author's agent reads it, posting a review for that alone when the run would otherwise post none.
 
 ## A Report
 

@@ -55,8 +55,10 @@
 #     when there is none; otherwise the latest one, then every thread --me
 #     opened with a marked comment, one JSON object each:
 #     {"at","kind":"review","sha","url"}
-#     {"comments":[{"author","body","url"}],"id","kind":"finding","line","outdated","path","resolved"}
+#     {"comments":[{"author","body","url"}],"finding","id","kind":"finding","line","outdated","path","resolved"}
 #     sha: the commit that review covered; null when GitHub no longer has it.
+#     finding: the thread's opening comment; comments: its last 20, which in a
+#     long thread no longer include it.
 #
 # Ours: written by --me and ending with the <!-- forge --> marker.
 # Peer review: a review by someone other than --me, or one by --me whose body
@@ -154,6 +156,7 @@ F_PRIOR='.data.repository.pullRequest
 | {kind: "review", at: $r.submittedAt, sha: ($r.commit // {}).oid, url: $r.url},
   (.reviewThreads.nodes[] | select(.opener.nodes[0] | login == me and marked)
     | {kind: "finding", id, path, line, outdated: .isOutdated, resolved: .isResolved,
+       finding: .opener.nodes[0].body,
        comments: [.comments.nodes[] | {author: login, body, url}]})'
 
 # One query serves feedback and prior-review
