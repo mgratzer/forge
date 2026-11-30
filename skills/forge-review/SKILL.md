@@ -5,11 +5,11 @@ description: "Peer-review a GitHub pull request this session did not write, and 
 
 # Review a Pull Request
 
-Review someone else's PR and leave the findings where the author's agent reads them: on the PR. The reviewer only reads and comments. It never pushes, checks out or runs the PR's code, approves, requests changes, resolves a thread, or edits the PR. Nothing here asks the user.
+Review someone else's PR and leave the findings where the author's agent reads them: on the PR, or in a report when asked or when GitHub is out of reach. The reviewer only reads and comments. It never pushes, checks out or runs the PR's code, approves, requests changes, resolves a thread, or edits the PR. Nothing here asks the user.
 
 ## Input
 
-PR number or URL (`$ARGUMENTS`; auto-detects from the current branch if omitted). Optional: `-- <additional context>` for review focus guidance.
+PR number or URL (`$ARGUMENTS`; auto-detects from the current branch if omitted). `--report [<file>]` posts nothing: the review comes back as a report, also written to `<file>` when given. Optional: `-- <additional context>` for review focus guidance.
 
 A session that wrote the PR's code reviews it with `forge-reflect` instead: stop and say so.
 
@@ -34,6 +34,16 @@ Stop on a PR that is not `OPEN`. Everything below reads commit `$SHA`, whatever 
 | a review of `$SHA` | No new code: skip Steps 2 and 3. Step 4 still runs, for a finding declined since; Step 5 then posts only its replies, and no review |
 | a review of an ancestor of `$SHA` (`git merge-base --is-ancestor "$PRIOR" "$SHA"` succeeds) | Re-review: `git diff "$PRIOR" "$SHA"`, read only for the files `git diff --name-only "origin/$BASE...$SHA"` lists, since a base merge in between brings in changes that are not the PR's. And Step 4 |
 | anything else (history rewritten, `sha` null) | The first review's diff again, dropping each finding one of your earlier threads already makes |
+
+**A report instead of a posted review.** With `--report`, with no PR for the branch, or when `gh` can't reach GitHub, the run ends in a report (Step 5) and never stops for lack of a place to post. Pin a PR as above when there is one; otherwise review the checked-out branch against the default branch:
+
+```bash
+SHA=$(git rev-parse HEAD)
+BASE=$(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/origin/@@')
+git fetch origin "$BASE"   # when the remote answers; otherwise use origin/$BASE as it is
+```
+
+A report is always a first review: skip `prior-review` and Step 4.
 
 ### Step 2: Review the Changes (delegate)
 
@@ -67,40 +77,29 @@ For each `finding` line of `prior-review`, read what the code at `$SHA` does now
 |------------|-----|
 | The code no longer does it | Nothing: it counts as addressed |
 | A reply says fixed, or declines on a claim the code contradicts, and the code still does it | Not addressed: Step 5 replies `Not addressed: <what the code still does, as file:line>` and reopens the thread |
-| A reply declines with a reason that holds, or leaves the decision to a person | Nothing: it counts as answered |
-| No reply yet | Nothing: it counts as open |
+| Anything else: no reply yet, a reply that declines with a reason that holds, a decision left to a person | Nothing: it counts as left open |
 
-A thread gets one `Not addressed` reply. When your last comment on it already says so and was answered again, leave it and count it as disputed: the person decides.
+A thread gets one `Not addressed` reply. When your last comment on it already says so and was answered again, leave it open: the person decides.
 
-### Step 5: Post the Review
+### Step 5: Deliver the Review
 
-The review holds only for `$SHA`. Read the head once more (`gh pr view "$PR" --json headRefOid --jq .headRefOid`): if it moved, start over from Step 1 once; moved again, post nothing and report that.
+**As a report**, when Step 1 said so: write it per [review-format](references/review-format.md#a-report) as the last thing the run prints, in full, and to the file when one was given.
 
-Only then post, per [review-format](references/review-format.md): first the reply on each thread Step 4 found not addressed, then one review with every finding. Post the review when there are no findings too: the author's guard waits for a review of each push. A commit you already reviewed gets the replies only.
+**On the PR** otherwise. The review holds only for `$SHA`. Read the head once more (`gh pr view "$PR" --json headRefOid --jq .headRefOid`): if it moved, start over from Step 1 once; moved again, post nothing and say so. Only then post, per [review-format](references/review-format.md): first the reply on each thread Step 4 found not addressed, then one review with every finding. Post the review when there are no findings too: the author's guard waits for a review of each push. A commit you already reviewed gets the replies only.
 
-### Step 6: Report
+A finished review is never dropped: when GitHub refuses it and the format's retry doesn't help, deliver the report instead, with GitHub's message on its `Not posted` line.
 
-Report the outcome in the summary format below.
+End with the summary below; a report follows it.
 
 ## Output Format
 
 ```text
 ## Review Summary
 
-**PR:** #<number>: <title>
-**Reviewed:** <short SHA> (<first review | re-review since <short SHA> | already reviewed, earlier findings only | not posted: <why>>)
-**Review:** <url>
-
-### Findings posted
-#### <file>
-- [P0/P1/P2] <finding>
-- (or: none)
-
-### Dropped by refutation
-- <n> rejected, <m> unverifiable (or: none)
-
-### Earlier findings   (re-review only)
-- <a> addressed, <b> not addressed, <c> answered, <d> open, <e> disputed
+**Reviewed:** <PR #<number> | branch <name> against <base>> at <short SHA> (<first review | re-review since <short SHA> | already reviewed, earlier findings only>)
+**Delivered:** <review url> | report (<--report | no PR | GitHub's message>), written to <file> | nothing: <why>
+**Findings:** <n> (<x> P0, <y> P1, <z> P2), <m> dropped by refutation
+**Earlier findings:** <a> addressed, <b> not addressed, <c> left open   (re-review only)
 ```
 
 ## Related Skills
@@ -112,5 +111,6 @@ Report the outcome in the summary format below.
 ```
 /forge-review 123
 /forge-review 123 -- the migration is the risky part
+/forge-review 123 --report review.md
 /forge-review
 ```

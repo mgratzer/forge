@@ -68,6 +68,8 @@ Which GitHub account posts decides how the guard sees it:
 - **Another account or a bot**: set `Peer reviewer:` to its login, as for any reviewer.
 - **Your own account**, the usual case on one machine: every body the reviewer posts ends in a hidden `<!-- forge-review -->` marker, which is what lets the guard count a review from the agent's own login. Set `Peer reviewer:` to that login and the guard waits for the review after each push, without requesting it. Without the setting it doesn't wait, and addresses only the findings that are already there when it reads the PR.
 
+With `--report [<file>]` the reviewer posts nothing and returns the same findings as a report, for a PR you'd rather discuss elsewhere or a host that isn't GitHub. It falls back to a report on its own when there is no PR or GitHub can't be reached, so an unattended run never ends empty-handed. A report counts for no wait of the guard: hand it to the author's agent yourself.
+
 Forge ships nothing that starts the reviewer, for the reason it ships no launcher. Start it by hand once the PR is open, from your launcher when `FORGE_STATUS_CMD` reports `waiting`, or from a CI job on the pull request's `opened` and `synchronize` events. A run on a commit it already reviewed posts nothing, so starting it too often costs little. After a push it judges its earlier findings against the new code and reviews only what changed since.
 
 ## Setup

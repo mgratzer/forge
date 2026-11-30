@@ -71,6 +71,7 @@ On a sandbox PR with one planted defect (a route that skips the team check the p
 - After a push that fixes the defect: the new review covers only the diff since, counts the finding as addressed, and leaves the thread alone.
 - After a reply that says fixed while the code still has the defect, on a thread resolved by hand: one `Not addressed:` reply, and the thread is open again.
 - A PR with nothing wrong: it still posts a review, `no findings`.
+- With `--report <file>`: nothing is posted, and the file holds the same findings with a `Not posted: --report` line. On a branch with no PR, or with `gh` unable to reach GitHub (`GH_TOKEN=invalid`), it reviews the branch against the default branch and ends in a report without stopping.
 
 ### forge-guard
 

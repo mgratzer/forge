@@ -34,11 +34,9 @@ Shared vocabulary used across multiple skills. Terms used in only one skill stay
 
 **Finding**: one issue surfaced by reflection or by `forge-review`, severity-tagged P0 to P2 ([rubric](skills/_shared/review-rubric.md)). P3 is not flagged. Each is fixed or becomes a Deferred item.
 
-**Peer review**: a review of a PR by someone other than the session that wrote it: a person, a bot, or [forge-review](skills/forge-review/SKILL.md) run from another tool or model. The guard counts one from another login, or one from the agent's own login that ends with the review marker. _Avoid_: "external review".
+**Peer review**: a review of a PR by someone other than the session that wrote it: a person, a bot, or [forge-review](skills/forge-review/SKILL.md) run from another tool or model. The guard counts one from another login, or one from the agent's own login that ends with the review marker; a review delivered as a report counts for no wait. _Avoid_: "external review".
 
 **Review marker**: `<!-- forge-review -->`, the line that ends everything `forge-review` posts, so a peer review from the author's account is told from the author's own comments. Not the `<!-- forge -->` marker of **Addressed feedback**, which says the author's agent answered.
-
-**Refutation**: `forge-review`'s check of each Finding by a fresh context that tries to show it wrong, before anything is posted. Only upheld and downgraded Findings are posted.
 
 **Deferred item**: a Finding or review-feedback item not addressed in the current PR; becomes a new Issue.
 

@@ -30,7 +30,7 @@ No praise, no "consider", no second finding in the same comment. A finding from 
 **Forge review** of `<short SHA>`: <n> findings (<x> P0, <y> P1, <z> P2)
 <or: **Forge review** of `<short SHA>`: no findings>
 
-Earlier findings: <a> addressed, <b> not addressed, <c> answered, <d> open, <e> disputed   (re-review only)
+Earlier findings: <a> addressed, <b> not addressed, <c> left open   (re-review only)
 
 Could not reopen: <url of each thread>   (only when GitHub refused, see An Earlier Finding)
 
@@ -88,3 +88,22 @@ REPLY_EOF
 ```
 
 An account without write access may post the reply and be refused the reopen. The reply stands; name the thread in the review body under `Could not reopen`, where the author's agent reads it.
+
+## A Report
+
+The same findings in the same words, for a run that posts nothing. No markers: they mean something only on GitHub.
+
+````markdown
+# Forge review of `<short SHA>`: <n> findings (<x> P0, <y> P1, <z> P2)
+
+<PR #<number>: <title> | branch <name> against <base>>
+Not posted: <--report | no PR for this branch | GitHub's message>
+
+## <path>
+
+### [P1] <title> (line <n> | lines <a> to <b>)
+
+<the finding's paragraph, and its suggestion block when it has one>
+````
+
+With no findings, the heading says `no findings` and the report ends after the `Not posted` line. A report satisfies no wait of the author's guard and opens no thread: whoever started the run hands it to the author's agent.
