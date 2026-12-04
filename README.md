@@ -12,7 +12,6 @@
   <a href="#how-it-works">How it works</a> &middot;
   <a href="#skills">Skills</a> &middot;
   <a href="docs/lens.md">Lens</a> &middot;
-  <a href="docs/architecture.md">Architecture</a> &middot;
   <a href="#contributing">Contributing</a>
 </p>
 

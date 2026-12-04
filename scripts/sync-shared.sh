@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies into every skill, as <skill>/_shared/, the files of skills/_shared/ (the
 # source) that the skill refers to, directly or through another shared file, so each
-# skill installs on its own (docs/architecture.md). Run after editing skills/_shared/
+# skill installs on its own. Run after editing skills/_shared/
 # or a skill's references to it.
 #
 #   scripts/sync-shared.sh           write the copies

@@ -49,6 +49,7 @@ A report is always a first review: skip `prior-review` and Step 4.
 
 Follow the [review-delegation](_shared/review-delegation.md) process on that scope, with the scope's `git diff` as the reviewer's command and the reading rules of Step 1 as additional context. It picks the review shape and aggregates the findings. Run no quality gates: CI does. Drop each finding an earlier thread or review body of yours already makes: Step 4 judges the threads, and a second comment for one defect is noise.
 
+**Inputs provided to sub-agent:** what review-delegation's *Inputs Required* lists, with the conventions read from the base branch.
 **Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2).
 
 ### Step 3: Refute Each Finding (delegate)

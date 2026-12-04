@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural checks for the skills (docs/testing.md). Prints each problem and
+# Structural checks for the skills. Prints each problem and
 # exits 1 when there is one; prints nothing and exits 0 when healthy.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -29,13 +29,16 @@ problems=$(
 	# Each format the lens parses still parses from the file that defines it (needs Node 22.6+)
 	node --experimental-strip-types --no-warnings scripts/check-lens-contract.ts 2>&1
 
+	# Skill and role shape, links, and the facts docs repeat from code (the rules are the script)
+	node --experimental-strip-types --no-warnings scripts/check-conventions.ts 2>&1
+
 	# Frontmatter `name` matches the directory, or installers skip the skill
 	for f in skills/forge-*/SKILL.md; do
 		dir=$(basename "$(dirname "$f")")
 		grep -q "^name: ${dir}\$" "$f" || echo "$f: name is not ${dir}"
 	done
 
-	# Markdown written by hand uses no em dashes (docs/coding-guidelines.md, Style)
+	# Markdown written by hand uses no em dashes (text forge writes for people has none either)
 	git grep -n '—' -- ':(glob)*.md' ':(glob)skills/**/*.md' ':(glob)docs/**/*.md' | sed 's/^/em dash: /'
 
 	# A description with ": " must be quoted; installers parse YAML strictly
