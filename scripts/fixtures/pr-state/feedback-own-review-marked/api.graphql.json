@@ -1,0 +1,110 @@
+{
+ "data": {
+  "repository": {
+   "pullRequest": {
+    "reviewThreads": {
+     "nodes": [
+      {
+       "id": "T_peer_finding",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "a.ts",
+       "line": 3,
+       "comments": {
+        "nodes": [
+         {
+          "id": "c1",
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r1",
+          "body": "**[P1] Guard the empty list**\n\n`first()` throws on `[]`.\n\n<!-- forge-review -->"
+         }
+        ]
+       }
+      },
+      {
+       "id": "T_peer_not_addressed",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "b.ts",
+       "line": 9,
+       "comments": {
+        "nodes": [
+         {
+          "id": "c2",
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r2",
+          "body": "**[P2] Cover the error path**\n\nNo test reaches it.\n\n<!-- forge-review -->"
+         },
+         {
+          "id": "c3",
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r3",
+          "body": "Fixed in `bbb`.\n\n<!-- forge -->"
+         },
+         {
+          "id": "c4",
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r4",
+          "body": "Not addressed: `b.test.ts:4` still has no error case.\n\n<!-- forge-review -->"
+         }
+        ]
+       }
+      },
+      {
+       "id": "T_peer_answered",
+       "isResolved": false,
+       "isOutdated": false,
+       "path": "c.ts",
+       "line": 1,
+       "comments": {
+        "nodes": [
+         {
+          "id": "c5",
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r5",
+          "body": "**[P2] Rename `tmp`**\n\nIt outlives the function.\n\n<!-- forge-review -->"
+         },
+         {
+          "id": "c6",
+          "author": {
+           "login": "forge-bot"
+          },
+          "url": "https://github.com/acme/app/pull/7#discussion_r6",
+          "body": "Keeping current approach because it matches `d.ts:4`.\n\n<!-- forge -->"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "comments": {
+     "nodes": []
+    },
+    "reviews": {
+     "nodes": [
+      {
+       "author": {
+        "login": "forge-bot",
+        "__typename": "User"
+       },
+       "state": "COMMENTED",
+       "isMinimized": false,
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-1",
+       "body": "**Forge review** of `aaa`: 3 findings (0 P0, 1 P1, 2 P2)\n\n<!-- forge-review -->"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

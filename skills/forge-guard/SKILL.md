@@ -40,7 +40,7 @@ Triage the findings of both per [Unattended Triage](_shared/review-rubric.md#una
 
 ### Step 3: Wait for Signals
 
-Report `waiting`. Request the peer review first, so it overlaps the CI wait: a bot reviewer reviews a PR once and stays silent afterwards unless asked. Skip the request when nothing was pushed since the last one, when the latest push only merged the base, or when no peer reviewer is configured.
+Report `waiting`. Request the peer review first, so it overlaps the CI wait: a bot reviewer reviews a PR once and stays silent afterwards unless asked. Skip the request when nothing was pushed since the last one, when the latest push only merged the base, when no peer reviewer is configured, or when the peer reviewer is `$ME`: nobody can request their own review, so whoever runs `forge-review` from that account starts it.
 
 ```bash
 gh api -X POST "repos/{owner}/{repo}/pulls/$PR/requested_reviewers" -f "reviewers[]=<PEER_REVIEWER>"

@@ -31,14 +31,13 @@
 #     the run has no such job; base_run and base are null without such a run.
 #
 #   review-wait [<PR>] [--me <login>] [--since <ISO time>] [--until <epoch>]
-#     Waits up to 15 minutes for reviews submitted since --since (default: the
-#     head commit's time) by someone other than --me, then prints reviewed
-#     (any of them reviewed), failed (all of them failed), or nothing when none
-#     came.
+#     Waits up to 15 minutes for peer reviews submitted since --since (default:
+#     the head commit's time), then prints reviewed (any of them reviewed),
+#     failed (all of them failed), or nothing when none came.
 #
 #   reviews [<PR>] [--me <login>]
-#     Every review by someone other than --me, oldest first, one JSON object
-#     each: {"at","kind","login","message","state"}
+#     Every peer review, oldest first, one JSON object each:
+#     {"at","kind","login","message","state"}
 #     kind: reviewed | failed. message: a failed review's could-not-review
 #     message; null otherwise.
 #
@@ -51,7 +50,22 @@
 #     is ours, comments and review bodies a comment of ours links by URL,
 #     empty bodies, hidden comments, dismissed reviews.
 #
+#   prior-review [<PR>] [--me <login>]
+#     What --me's own peer reviews left, for forge-review's next run. Nothing
+#     when there is none; otherwise the latest one, then each of them whose
+#     body holds findings that fit no diff line, then every thread --me opened
+#     with a marked comment, one JSON object each:
+#     {"at","kind":"review","sha","url"}
+#     {"at","body","kind":"body","url"}
+#     {"comments":[{"author","body","url"}],"finding","id","kind":"finding","line","outdated","path","resolved"}
+#     sha: the commit that review covered; null when GitHub no longer has it.
+#     finding: the thread's opening comment; comments: its last 20, which in a
+#     long thread no longer include it.
+#
 # Ours: written by --me and ending with the <!-- forge --> marker.
+# Peer review: a review by someone other than --me, or one by --me whose body
+# ends with the <!-- forge-review --> marker (forge-review run from the
+# author's account).
 # The waits print their deadline on stderr when they start: re-run a call that
 # timed out with that --until, so the cap counts in total.
 # Exit status: 0 with a result, 1 on a usage error, 2 when gh fails (its
@@ -97,8 +111,11 @@ defs() {
 	printf 'def me: %s; def since: %s; def reviewers: %s;\n' "$(jstr "$ME")" "$(jstr "$SINCE")" "$REVIEWERS"
 	cat <<'JQ'
 def login: (.author // {}).login;
-def ours: login == me and ((.body // "") | test("<!-- forge -->\\s*\\z"));
+def ends(marker): (.body // "") | test(marker + "\\s*\\z");
+def ours: login == me and ends("<!-- forge -->");
 def decision: ours and (.body | contains("Needs your decision:"));
+def marked: ends("<!-- forge-review -->");
+def peer: login != me or marked;
 def kind:
   login as $l | (.body // "") as $b
   | (reviewers | map(select(.login == $l)) | first) as $r
@@ -113,10 +130,10 @@ JQ
 F_CI='[.[].bucket] | if any(. == "pending") then "pending" elif any(. == "fail") then "fail" else "pass" end'
 
 F_REVIEW_WAIT='(if since == "" then .commits[-1].committedDate else since end) as $since
-| [.reviews[] | select((.submittedAt // "") >= $since and login != me) | kind]
+| [.reviews[] | select((.submittedAt // "") >= $since and peer) | kind]
 | if any(. == "reviewed") then "reviewed" elif length > 0 then "failed" else empty end'
 
-F_REVIEWS='[.reviews[] | select(login != me) | kind as $k
+F_REVIEWS='[.reviews[] | select(peer) | kind as $k
     | {at: .submittedAt, login: login, kind: $k, state: .state,
        message: (if $k == "reviewed" then null else message end)}]
 | sort_by(.at) | .[]'
@@ -135,7 +152,19 @@ F_FEEDBACK='.data.repository.pullRequest
     | {kind, url, author: login, bot: ((.author // {}).__typename == "Bot"),
        state, decision: decision, body})'
 
-Q_FEEDBACK='query($owner: String!, $repo: String!, $pr: Int!) {
+F_PRIOR='.data.repository.pullRequest
+| ([.reviews.nodes[] | select(login == me and marked)] | sort_by(.submittedAt)) as $mine
+| ($mine | last) as $r
+| select($r != null)
+| {kind: "review", at: $r.submittedAt, sha: ($r.commit // {}).oid, url: $r.url},
+  ($mine[] | select(.body | contains("**Not on a diff line**")) | {kind: "body", at: .submittedAt, body, url}),
+  (.reviewThreads.nodes[] | select(.opener.nodes[0] | login == me and marked)
+    | {kind: "finding", id, path, line, outdated: .isOutdated, resolved: .isResolved,
+       finding: .opener.nodes[0].body,
+       comments: [.comments.nodes[] | {author: login, body, url}]})'
+
+# One query serves feedback and prior-review
+Q_PR='query($owner: String!, $repo: String!, $pr: Int!) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $pr) {
       reviewThreads(first: 100) {
@@ -145,6 +174,9 @@ Q_FEEDBACK='query($owner: String!, $repo: String!, $pr: Int!) {
           path
           line
           id
+          opener: comments(first: 1) {
+            nodes { body author { login } }
+          }
           comments(last: 20) {
             nodes { id body author { login } url }
           }
@@ -154,7 +186,7 @@ Q_FEEDBACK='query($owner: String!, $repo: String!, $pr: Int!) {
         nodes { body url isMinimized author { login __typename } }
       }
       reviews(last: 100) {
-        nodes { body url state isMinimized author { login __typename } }
+        nodes { body url state isMinimized submittedAt author { login __typename } commit { oid } }
       }
     }
   }
@@ -296,7 +328,13 @@ cmd_reviews() {
 cmd_feedback() {
 	need_me
 	gh api graphql --hostname "$HOST" -f owner="$OWNER" -f repo="$REPO" -F pr="$NUM" \
-		-f query="$Q_FEEDBACK" --jq "$(defs)$F_FEEDBACK" || exit 2
+		-f query="$Q_PR" --jq "$(defs)$F_FEEDBACK" || exit 2
+}
+
+cmd_prior_review() {
+	need_me
+	gh api graphql --hostname "$HOST" -f owner="$OWNER" -f repo="$REPO" -F pr="$NUM" \
+		-f query="$Q_PR" --jq "$(defs)$F_PRIOR" || exit 2
 }
 
 CMD=${1:-}
@@ -330,7 +368,7 @@ ERR=$(mktemp "${TMPDIR:-/tmp}/pr-state.XXXXXX") || exit 2
 trap 'rm -f "$ERR"' EXIT
 
 case $CMD in
-mergeable | ci-wait | failed-checks | review-wait | reviews | feedback) resolve ;;
+mergeable | ci-wait | failed-checks | review-wait | reviews | feedback | prior-review) resolve ;;
 *) usage ;;
 esac
 
@@ -341,4 +379,5 @@ failed-checks) cmd_failed_checks ;;
 review-wait) cmd_review_wait ;;
 reviews) cmd_reviews ;;
 feedback) cmd_feedback ;;
+prior-review) cmd_prior_review ;;
 esac

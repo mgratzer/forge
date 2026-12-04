@@ -44,9 +44,9 @@ A runtime may also watch the PR and wake the session with events, such as a CI f
 
 ## Review Signal
 
-A review by someone other than `$ME` after the latest push. A review that delivers nothing but the reviewer's could-not-review message (an error, a rate limit) is a **failed review** and counts as none. The same message above real findings counts as a review. The script knows these messages for the reviewers in its `REVIEWERS` table; any other review counts.
+A **peer review** after the latest push: a review by someone other than `$ME`, or one from `$ME` whose body ends with the review marker `<!-- forge-review -->`, which is how `forge-review` signs a review it posts from the author's account. A review that delivers nothing but the reviewer's could-not-review message (an error, a rate limit) is a **failed review** and counts as none. The same message above real findings counts as a review. The script knows these messages for the reviewers in its `REVIEWERS` table; any other review counts.
 
-`review-wait` waits up to 15 minutes for reviews since `--since` (left out: the head commit's time, standing for the latest push) and prints `reviewed`, `failed` (only failed ones came), or nothing. `reviews` lists every review by someone other than `$ME`, oldest first, each with its `kind` and, when `failed`, its `message`.
+`review-wait` waits up to 15 minutes for reviews since `--since` (left out: the head commit's time, standing for the latest push) and prints `reviewed`, `failed` (only failed ones came), or nothing. `reviews` lists every peer review, oldest first, each with its `kind` and, when `failed`, its `message`.
 
 The signal is satisfied when:
 
@@ -60,6 +60,6 @@ A failed review satisfies none of these. A push that only merged the base keeps 
 
 Feedback is an unresolved review thread, a PR conversation comment, or a review body. `feedback` prints each open item as one JSON object (`kind` is `thread`, `comment` or `review`).
 
-A comment is **ours** when `$ME` wrote it and it carries the marker `<!-- forge -->`, which ends everything forge posts as feedback. The login alone can't tell: on a repository where the person shares the agent's `gh` account, `$ME` without the marker is the person. `feedback` leaves out what waits on the reviewer or is answered (a thread whose last comment is ours, a conversation comment or review body that a comment of ours links by URL) and hidden or dismissed items. Our "Needs your decision" replies stay in, marked `"decision": true`, until the person answers, so the output alone says what is still open.
+A comment is **ours** when `$ME` wrote it and it carries the marker `<!-- forge -->`, which ends everything forge posts as feedback. The login alone can't tell: on a repository where the person shares the agent's `gh` account, `$ME` without the marker is the person. `feedback` leaves out what waits on the reviewer or is answered (a thread whose last comment is ours, a conversation comment or review body that a comment of ours links by URL) and hidden or dismissed items. Our "Needs your decision" replies stay in, marked `"decision": true`, until the person answers, so the output alone says what is still open. A `forge-review` finding from `$ME` carries the review marker, not ours, so it is open feedback like any reviewer's.
 
 **No ask**: a conversation comment or review body that asks for nothing (a bot's overview or coverage report, a failed review, thanks) needs no reply and doesn't count as unaddressed. `feedback` still returns it, so whoever reads the output sorts it out.

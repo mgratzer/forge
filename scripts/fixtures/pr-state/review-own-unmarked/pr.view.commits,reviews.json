@@ -1,0 +1,6 @@
+{"commits":[{"oid":"bbb","committedDate":"2026-11-05T14:32:21Z"}],
+ "reviews":[
+ {"author":{"login":"forge-bot"},"state":"COMMENTED","submittedAt":"2026-11-05T14:40:00Z","body":""},
+ {"author":{"login":"forge-bot"},"state":"COMMENTED","submittedAt":"2026-11-05T14:41:00Z","body":"Fixed in `abc`.\n\n<!-- forge -->"},
+ {"author":{"login":"forge-bot"},"state":"COMMENTED","submittedAt":"2026-11-05T14:42:00Z","body":"Quoting <!-- forge-review --> is not the marker."}
+]}

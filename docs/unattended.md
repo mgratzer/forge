@@ -50,6 +50,28 @@ The label stands for land's verdict on the head commit, so land's next run repla
 
 For a push instead of a queue, have your launcher's `FORGE_STATUS_CMD` turn `merge-ready` and `review-ready` into a desktop notification, or give the agent a bot account of its own so GitHub notifies you.
 
+## A second model as the peer reviewer
+
+[forge-review](../skills/forge-review/SKILL.md) is the peer review done by an agent: run from another tool or model than the one that wrote the PR, it reviews a pinned commit at the bar `forge-reflect` uses, has a fresh context try to refute each finding, and posts one comment-only review. The author's guard then addresses the findings like any reviewer's. It never approves and never touches the branch, so land still owns the verdict.
+
+An agent that has the forge skills runs it as `/forge-review <pr>`. Any other agent with a shell and `gh` can be pointed at the file, from a checkout of the repository:
+
+```bash
+<your agent's headless command> "Read <forge>/skills/forge-review/SKILL.md and follow it for PR 123."
+agy -p "Read <forge>/skills/forge-review/SKILL.md and follow it for PR 123."   # for example, Antigravity's CLI
+```
+
+The run needs the network (for `gh` and the fetch) and writes only what the fetch adds to the checkout's `.git` and one temporary file, so a sandboxed mode that allows the network and writes to the workspace is enough.
+
+Which GitHub account posts decides how the guard sees it:
+
+- **Another account or a bot**: set `Peer reviewer:` to its login, as for any reviewer.
+- **Your own account**, the usual case on one machine: every body the reviewer posts ends in a hidden `<!-- forge-review -->` marker, which is what lets the guard count a review from the agent's own login. Set `Peer reviewer:` to that login and the guard waits for the review after each push, without requesting it. Without the setting it doesn't wait, and addresses only the findings that are already there when it reads the PR.
+
+With `--report [<file>]` the reviewer posts nothing and returns the same findings as a report, for a PR you'd rather discuss elsewhere or a host that isn't GitHub. It falls back to a report on its own when there is no PR or GitHub can't be reached, so an unattended run never ends empty-handed. A report counts for no wait of the guard: hand it to the author's agent yourself.
+
+Forge ships nothing that starts the reviewer, for the reason it ships no launcher. Start it by hand once the PR is open, from your launcher when `FORGE_STATUS_CMD` reports `waiting`, or from a CI job on the pull request's `opened` and `synchronize` events. A CI job needs a user's token for `gh` (a personal access token or a bot account's): the reviewer asks GitHub who it is, which a workflow's default `GITHUB_TOKEN` can't answer. A run on a commit it already reviewed posts no review, so starting it too often costs little. After a push it judges its earlier findings against the new code and reviews only what changed since.
+
 ## Setup
 
 Once per user:

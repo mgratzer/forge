@@ -41,7 +41,7 @@ const SECTIONS = ["Input", "Process", "Output Format?", "Guidelines?", "Related 
 // Interviews whose whole purpose is questioning the user; nothing else may opt out of model invocation
 const INTERVIEWS = ["forge-setup-project", "forge-shape"];
 // Skills beside the pipeline line, which the lens does not place
-const BESIDE_PIPELINE = ["ship", "survey"];
+const BESIDE_PIPELINE = ["ship", "survey", "review"];
 
 const skills = markdown.filter((f) => /^skills\/forge-[\w-]+\/SKILL\.md$/.test(f));
 for (const path of skills) {

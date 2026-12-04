@@ -32,7 +32,7 @@ With no PR yet (`forge-implement`'s open-work check), read the checkout's: alrea
 
 | Setting | Used by | Default | Meaning |
 |---------|---------|---------|---------|
-| Peer reviewer | guard, land | none | Login the guard re-requests after each push and land names in `## Risk`, as the review-request API spells it (bots carry a `[bot]` suffix, e.g. `copilot-pull-request-reviewer[bot]`). With none, the guard waits for no review |
+| Peer reviewer | guard, land | none | Login the guard re-requests after each push and land names in `## Risk`, as the review-request API spells it (bots carry a `[bot]` suffix, e.g. `copilot-pull-request-reviewer[bot]`). With none, the guard waits for no review. The agent's own login, when `forge-review` runs from that account: the guard then waits for the review without requesting it |
 | Security-sensitive paths | guard, land | the risky signals in [review-delegation](review-delegation.md), *Choose Review Shape* item 3 | Globs that trigger the security pass when the diff touches them, and that always need a human review |
 | Serialized resources | implement | migration directories, lockfiles, generated files | Files an Issue and an open PR must never both change, even when the exact paths differ |
 | Max guard rounds | guard | 3 | Rounds (a CI fix, a base update or a feedback pass, each followed by a fresh wait) before the guard stops with `needs-human` |

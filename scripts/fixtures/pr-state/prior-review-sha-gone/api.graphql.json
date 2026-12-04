@@ -1,0 +1,24 @@
+{
+ "data": {
+  "repository": {
+   "pullRequest": {
+    "reviews": {
+     "nodes": [
+      {
+       "author": {
+        "login": "forge-bot"
+       },
+       "submittedAt": "2026-11-05T14:40:00Z",
+       "url": "https://github.com/acme/app/pull/7#pullrequestreview-1",
+       "commit": null,
+       "body": "**Forge review** of `aaa`: no findings\n\n<!-- forge-review -->"
+      }
+     ]
+    },
+    "reviewThreads": {
+     "nodes": []
+    }
+   }
+  }
+ }
+}
