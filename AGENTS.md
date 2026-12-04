@@ -2,12 +2,10 @@
 
 Forge is a collection of agent skills that define a structured development workflow with pluggable issue tracking, following the [Agent Skills](https://agentskills.io) standard. The skills are Markdown prompts, plus one bash script they share for reading PR state, with no build system. The repository root is also a Claude Code plugin that adds the lens (`lens/`), an optional TypeScript view over the text the skills print; see [Lens](docs/lens.md). The skills never depend on the lens, and launchers and worktree setup stay the user's.
 
-This is the only project guidance file; there is no `CLAUDE.md` (Claude Code reads `AGENTS.md` natively).
-
 ## Commands
 
 ```bash
-scripts/check-skills.sh                            # skill structure, the lens contract (Node 22.6+), the PR-state script's tests (jq); prints nothing when healthy
+scripts/check-skills.sh                            # skill and doc conventions, the lens contract (Node 22.6+), the PR-state script's tests (jq); prints nothing when healthy
 npx @biomejs/biome@2.6.2 check --write .           # lint and format the lens (the version in biome.json)
 claude plugin validate . && claude plugin test .   # plugin manifests and lens tests
 ```
@@ -43,4 +41,4 @@ Update docs when you change skill conventions or add new skills.
 
 ## Commits
 
-Format: `<type>(<scope>): <description>`. Types: feat, fix, docs, refactor, test, chore, perf. See [PR Workflow](docs/pr-workflow.md).
+Format: `<type>(<scope>): <description>`, checked on the PR title. Types: feat, fix, docs, refactor, test, chore, perf. See [PR Workflow](docs/pr-workflow.md).

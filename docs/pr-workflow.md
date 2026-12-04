@@ -2,7 +2,7 @@
 
 ## Commits
 
-Format: `<type>(<scope>): <description>`
+Format: `<type>(<scope>): <description>`. CI checks the PR title against it, since the title becomes the squashed commit.
 
 | Type | When to Use |
 |------|-------------|
@@ -38,4 +38,4 @@ Use the body `forge-implement` writes, described in [pr-body](../skills/_shared/
 - Do the `gh` and `git` commands exist and do what the skill says?
 - Does a changed convention match in every skill that states it?
 - Would an agent follow the instructions unambiguously, including in unattended mode?
-- Were `AGENTS.md` and `README.md` updated if commands, skills or the docs table changed?
+- Was `AGENTS.md` updated if the commands changed?

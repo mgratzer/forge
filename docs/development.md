@@ -5,9 +5,8 @@ You need Git, a coding agent that supports Agent Skills, and [`gh`](https://cli.
 ## Adding a Skill
 
 1. Create `skills/forge-<name>/SKILL.md`, following [Coding Guidelines](coding-guidelines.md), then run `scripts/sync-shared.sh` to copy the shared layer in.
-2. Link it from the Related Skills section of the skill before it in the workflow.
-3. Add it to the Skills table and the skill count in `README.md`, and to `docs/architecture.md` if it changes the workflow.
-4. If it joins the pipeline, update the lens by hand: `PIPELINE` and the next-step switch in `lens/hooks/parse.ts`, and `MAP` in `lens/hooks/views.tsx`.
+2. Run `scripts/check-skills.sh`: it names what else has to mention the skill (the next-step link, `README.md`, the lens's `PIPELINE`).
+3. If it joins the pipeline, also update by hand the next-step switch in `lens/hooks/parse.ts` and `MAP` in `lens/hooks/views.tsx`, and `docs/architecture.md` if the workflow changes.
 
 ## Modifying a Skill
 
