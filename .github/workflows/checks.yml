@@ -9,6 +9,18 @@ on:
   pull_request:
 
 jobs:
+  title:
+    name: PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      # The title becomes the squashed commit: <type>(<scope>): <description>.
+      - name: Conventional commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: grep -qE '^(feat|fix|docs|refactor|test|chore|perf)(\([a-z0-9-]+\))?: .+' <<<"$TITLE" || { echo "not <type>(<scope>): <description>: $TITLE"; exit 1; }
+
   skills:
     name: Skills
     runs-on: ubuntu-latest
