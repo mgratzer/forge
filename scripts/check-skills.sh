@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Structural checks for the skills (docs/testing.md). Prints each problem and
+# Structural checks for the skills. Prints each problem and
 # exits 1 when there is one; prints nothing and exits 0 when healthy.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -38,7 +38,7 @@ problems=$(
 		grep -q "^name: ${dir}\$" "$f" || echo "$f: name is not ${dir}"
 	done
 
-	# Markdown written by hand uses no em dashes (docs/coding-guidelines.md, Style)
+	# Markdown written by hand uses no em dashes (text forge writes for people has none either)
 	git grep -n '—' -- ':(glob)*.md' ':(glob)skills/**/*.md' ':(glob)docs/**/*.md' | sed 's/^/em dash: /'
 
 	# A description with ": " must be quoted; installers parse YAML strictly

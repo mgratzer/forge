@@ -1,19 +1,6 @@
 # Testing
 
-What can be checked mechanically runs in CI (`.github/workflows/checks.yml`), and locally with these commands (CI's `validate` step is stricter, as described below):
-
-```bash
-scripts/check-skills.sh                              # skill and doc conventions, the lens contract (Node 22.6+), the PR-state script's tests (jq); prints nothing when healthy, and its comments list the checks
-npx @biomejs/biome@2.6.2 ci --error-on-warnings .    # lint and format of lens/, scripts/*.ts and the plugin JSON
-claude plugin validate .                             # plugin and marketplace manifests, the lens's hooks
-claude plugin test .                                 # lens/tests/*.test.tsx
-```
-
-CI pins Biome (matching the `$schema` in `biome.json`) and Claude Code; bump both on purpose. `validate` exits 0 on warnings, so CI also fails on any warning except the missing `version` (left out so installs track commits) and, through `--profile directory`, on anything the plugin directory would refuse, such as a missing LICENSE.
-
-`scripts/test-pr-state.sh` runs `skills/_shared/scripts/pr-state.sh` against the cases in `scripts/fixtures/pr-state/`, with stand-ins for `gh`, `sleep` and `date`, so it needs no network and never waits; its header says how a case is laid out. A change to a filter, a wait or the `REVIEWERS` table comes with a case.
-
-No check reads a skill's meaning. By hand, verify GraphQL queries against the [GitHub docs](https://docs.github.com/en/graphql), and that `plan/` provider paths match [plan-folder-spec](../skills/_shared/plan-folder-spec.md).
+`scripts/check-skills.sh` and CI (`.github/workflows/checks.yml`) cover what a machine can read. This file holds what they cannot: running a changed skill, and what to look for.
 
 ## Exercise a Skill Change
 
