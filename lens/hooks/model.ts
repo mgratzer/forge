@@ -46,6 +46,9 @@ export const askPr = (m: Model, n: number | null = m.pr?.number ?? null): Model 
 	want: { ...m.want, pr: n, isBranchPr: n === null },
 });
 
+// A skill whose Input says "PR number or URL" belongs here, plus reflect, which reads the branch's PR.
+export const PR_SKILLS = ["guard", "land", "address-pr-feedback", "reflect", "review"];
+
 export const lastState = (m: Model): Stage | null => {
 	const last = m.timeline.at(-1);
 	return last && last.state !== "start" ? last : null;
@@ -63,8 +66,6 @@ export function startRun(m: Model, skill: string, args: string, now: number, isD
 		terminal: null,
 		isDemo,
 	};
-	// these work on a PR: the one named, else the branch's; the others start fresh
-	const takesPr = ["guard", "land", "address-pr-feedback", "reflect"].includes(skill);
 	const started: Model = {
 		...m,
 		run,
@@ -80,7 +81,7 @@ export function startRun(m: Model, skill: string, args: string, now: number, isD
 		want: { ...m.want, pr: null, isBranchPr: false },
 		panes: m.isLensClosed ? m.panes : [...m.panes, PANES.lens.id],
 	};
-	const asked = takesPr && !isDemo ? askPr(started, parse.argNumber(args)) : started;
+	const asked = PR_SKILLS.includes(skill) && !isDemo ? askPr(started, parse.argNumber(args)) : started;
 	// a run that names its Issue comes after create-issue
 	const created = parse.issueOf(run) !== null ? visit(asked, "create-issue") : asked;
 	return visit(created, parse.currentStep(run));
