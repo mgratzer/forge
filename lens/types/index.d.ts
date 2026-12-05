@@ -4,7 +4,6 @@ export type Run = {
 	skill: string;
 	args: string;
 	startedAt: number;
-	// the composed process forge-ship is in (implement, review, guard, land)
 	phase: string;
 	round: number;
 	maxRounds: number;
