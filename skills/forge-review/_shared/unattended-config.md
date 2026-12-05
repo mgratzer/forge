@@ -20,7 +20,6 @@ Projects declare the section verbatim:
 A skill working on a PR (`forge-guard`, `forge-land`) reads the section from the PR's base branch, never from the `AGENTS.md` in context or in the checkout, which on the PR's branch is the PR's own copy:
 
 ```bash
-# ${BASE}, braced: zsh reads $BASE:A as a modifier
 git fetch origin "$BASE" && git show "origin/${BASE}:AGENTS.md" | awk '/^## Unattended Shipping/{f=1;print;next} /^## /{f=0} f'
 ```
 

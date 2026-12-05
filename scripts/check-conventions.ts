@@ -121,6 +121,23 @@ for (const path of markdown) {
 	}
 }
 
+// --- Shell snippets ---------------------------------------------------------------------
+
+// zsh reads an unbraced revision before a colon as a modifier. Write it braced: ${NAME}:<path>.
+const ZSH_REV = /\$[A-Z][A-Z0-9_]*:[A-Za-z]|<[A-Z][A-Z0-9_]*>:/g;
+for (const path of markdown) {
+	read(path)
+		.split("\n")
+		.forEach((line, i) => {
+			const found = line.match(ZSH_REV);
+			if (found)
+				problem(
+					path,
+					`line ${i + 1}: brace the revision as \${NAME}:<path> (found ${found.join(", ")}); zsh reads $NAME:<letter> as a modifier`,
+				);
+		});
+}
+
 // --- Facts docs repeat ------------------------------------------------------------------
 
 const agents = read("AGENTS.md");
