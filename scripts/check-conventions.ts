@@ -186,3 +186,23 @@ const biome = /schemas\/([\d.]+)\//.exec(read("biome.json"))?.[1] ?? "";
 for (const path of [...markdown, ".github/workflows/checks.yml"])
 	for (const [, version] of read(path).matchAll(/@biomejs\/biome@([\d.]+)/g))
 		if (version !== biome) problem(path, `Biome ${version}, biome.json has ${biome}`);
+
+// Ship's summary is where a guard run reports land. Name each of land's fields there.
+const outputFence = (text: string): string => {
+	const after = text.split(/^## Output Format$/m)[1] ?? "";
+	return /```\w*\n([\s\S]*?)\n```/.exec(after)?.[1] ?? "";
+};
+const summaryFields = (text: string): string[] =>
+	[...outputFence(text).matchAll(/^\*\*([^*]+):\*\*/gm)].map((m) => m[1] ?? "");
+const landLine =
+	outputFence(read("skills/forge-ship/SKILL.md"))
+		.split("\n")
+		.find((l) => l.startsWith("### Land")) ?? "";
+for (const field of summaryFields(read("skills/forge-land/SKILL.md"))) {
+	if (field === "PR" || field === "Result") continue;
+	if (!landLine.includes(field))
+		problem(
+			"skills/forge-ship/SKILL.md",
+			`### Land does not name forge-land's "**${field}:**"; copy that field name into the line`,
+		);
+}
