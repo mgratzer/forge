@@ -226,6 +226,19 @@ test("a failed command reports no terminal state, and a new run forgets the old 
 	expect(next.want.pr).toBe(null);
 });
 
+test("a skill whose input is a PR number makes the lens load that PR", () => {
+	const numbered = model.startRun(model.EMPTY, "review", "42", 0);
+	expect(numbered.want.pr).toBe(42);
+	expect(numbered.want.isBranchPr).toBe(false);
+	const branch = model.startRun(model.EMPTY, "review", "--report", 0);
+	expect(branch.want.pr).toBe(null);
+	expect(branch.want.isBranchPr).toBe(true);
+	// reflect takes no PR argument and still reads the branch's PR
+	const reflect = model.startRun(model.EMPTY, "reflect", "", 0);
+	expect(reflect.want.isBranchPr).toBe(true);
+	expect(model.startRun(model.EMPTY, "implement", "12", 0).want.isBranchPr).toBe(false);
+});
+
 test("a turn without a run changes nothing, and a live run refreshes its PR at most every 15s", () => {
 	expect(model.afterTurn(model.EMPTY, "just chatting", 0)).toBe(model.EMPTY);
 	const pr = model.withDemoPr(model.EMPTY, { pass: 1, fail: 0, pending: 0, failing: [] }).pr;

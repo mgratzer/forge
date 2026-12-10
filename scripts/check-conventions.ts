@@ -44,6 +44,12 @@ const INTERVIEWS = ["forge-setup-project", "forge-shape"];
 const BESIDE_PIPELINE = ["ship", "survey", "review"];
 
 const skills = markdown.filter((f) => /^skills\/forge-[\w-]+\/SKILL\.md$/.test(f));
+// Read as text: model.ts imports ./parse, which this Node run cannot resolve
+const prSkills = [
+	...(read("lens/hooks/model.ts").match(/export const PR_SKILLS = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([^"]+)"/g),
+].map((m) => m[1] ?? "");
+if (prSkills.length === 0)
+	problem("lens/hooks/model.ts", 'export PR_SKILLS, the skills whose Input says "PR number or URL"');
 for (const path of skills) {
 	const text = read(path);
 	const name = basename(dirname(path));
@@ -81,6 +87,11 @@ for (const path of skills) {
 	}
 
 	const step = name.replace("forge-", "");
+	if (section(text, "Input").includes("PR number or URL") && !prSkills.includes(step))
+		problem(
+			path,
+			`Input takes a PR number, so add "${step}" to PR_SKILLS in lens/hooks/model.ts or the lens never loads that PR`,
+		);
 	if (!PIPELINE.includes(step) && !BESIDE_PIPELINE.includes(step))
 		problem(path, "not in PIPELINE (lens/hooks/parse.ts) nor beside it (scripts/check-conventions.ts)");
 	const next = PIPELINE[PIPELINE.indexOf(step) + 1];
@@ -90,6 +101,9 @@ for (const path of skills) {
 for (const step of PIPELINE)
 	if (!skills.includes(`skills/forge-${step}/SKILL.md`))
 		problem("lens/hooks/parse.ts", `PIPELINE names no skill: ${step}`);
+for (const step of prSkills)
+	if (!skills.includes(`skills/forge-${step}/SKILL.md`))
+		problem("lens/hooks/model.ts", `PR_SKILLS names no skill: ${step}`);
 
 for (const path of markdown.filter((f) => /\/roles\/[^/]+\.md$/.test(f))) {
 	const name = frontmatter(read(path)).name ?? "";
