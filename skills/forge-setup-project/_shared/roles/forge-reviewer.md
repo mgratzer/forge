@@ -26,7 +26,7 @@ Group findings by file with severity tags, each followed by its proof:
 ```text
 ### <filename>
 - [P0] <finding with specific line reference and explanation>
-  Proof: <the command and what it printed | the trace as input and `file:line` steps | the search and what it returned>
+  Proof: <the command, what it printed and what was required instead | the trace as input, `file:line` steps and the result required instead | the search and what it returned>
 - [P1] <finding>
   Unproven: <what would settle it>
 - [P2] <finding>

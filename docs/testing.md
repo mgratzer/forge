@@ -46,7 +46,7 @@ What to run per skill when a change reaches that behavior. For a sub-agent's run
 
 ### forge-reflect, forge-ship review
 
-A tiny low-risk diff the session didn't write stays inline (`forge-reflect` on someone else's change; `forge-ship` wrote its diff, so it always delegates), ordinary diffs get one reviewer, and a second pass appears only for high-risk changes. A diff that copies an existing function gets a P1 naming the original. Every finding carries a `Proof:` line (for a planted bug, the command the reviewer ran and its output) or `Unproven:`, and the reviewer's scratch files are not in the working tree afterwards.
+A tiny low-risk diff the session didn't write stays inline (`forge-reflect` on someone else's change; `forge-ship` wrote its diff, so it always delegates), ordinary diffs get one reviewer, and a second pass appears only for high-risk changes. A diff that copies an existing function gets a P1 naming the original. Every finding carries a `Proof:` line (for a planted bug, the command the reviewer ran and its output) or `Unproven:`, and `git status --porcelain` reads the same before and after the review. Before triage the session reruns each proof, and each `Fixed` line says what the proof shows after the fix. Check in the transcript that the reviewer ran the command its `Proof:` line reports.
 
 ### forge-review
 
