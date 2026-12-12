@@ -28,11 +28,11 @@ Execute the full [forge-implement](../forge-implement/SKILL.md) process with one
 **Fresh-context review**: run it however clean the change looks, following [review-delegation](_shared/review-delegation.md). This session wrote the diff, so even a tiny one goes to a fresh-context reviewer.
 
 **Inputs provided to sub-agent:** what review-delegation's *Inputs Required* lists.
-**Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2).
+**Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2), each with its proof.
 
 ### Step 3: Triage Findings
 
-**Attended (default):** present each finding to the user with a recommendation, biased hard toward **fix now**: defer only what materially expands the PR's scope or is truly out of scope.
+**Attended (default):** present each finding to the user with its proof and a recommendation, biased hard toward **fix now**: defer only what materially expands the PR's scope or is truly out of scope.
 
 **Unattended:** triage per [Unattended Triage](_shared/review-rubric.md#unattended-triage).
 

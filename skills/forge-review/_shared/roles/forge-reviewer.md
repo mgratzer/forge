@@ -15,16 +15,20 @@ Your initial prompt contains everything you need: the review rubric, your assign
 
 - Apply the assigned checklist to the changed files and surrounding code, inspecting the diff with the provided scope commands
 - Flag only P0, P1, and P2 findings, as the rubric defines them; never P3
+- Reproduce each finding before reporting it, per the rubric's Proof section, by the means your task allows: run the code unless the task says not to, otherwise trace it
 - When your task lists acceptance criteria, flag each one the diff does not meet
 - Search outside the diff whenever the checklist asks what already exists, who uses something, or whether a pattern is consistent: `git grep -n "<distinctive call or pattern>"`
 
 ## Output Format
 
-Group findings by file with severity tags:
+Group findings by file with severity tags, each followed by its proof:
 
 ```text
 ### <filename>
 - [P0] <finding with specific line reference and explanation>
+  Proof: <the command and what it printed | the trace as input and `file:line` steps | the search and what it returned>
 - [P1] <finding>
+  Unproven: <what would settle it>
 - [P2] <finding>
+  Proof: <...>
 ```

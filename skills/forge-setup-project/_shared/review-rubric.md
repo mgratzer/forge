@@ -24,6 +24,18 @@ With no one to ask, apply the Action column as written: fix every in-scope P0–
 - **TODOs for unrelated improvements**: stay within the PR's scope
 - **Tiny follow-up issues**: prefer fixing small in-scope problems in the current PR instead of creating issue-tracker friction
 
+## Proof
+
+A finding is a claim until it is reproduced. Reproduce each one before reporting it, and report the proof with it, so whoever acts on it can check it without redoing the review:
+
+| The finding says | Proof |
+|------------------|-------|
+| The code misbehaves (a bug, a security hole, a regression) | The command, test or script you ran and what it printed. Where the code can't or must not be run: a trace, as the concrete input or state and the `file:line` steps that carry it to the wrong result |
+| Something already exists, is restated, or is never called or read | The search you ran and what it returned: the sibling's `file:line`, or no caller |
+| Something is missing or stale (a test, a doc, an acceptance criterion) | What should cover it, quoted, and the search or run that shows nothing does |
+
+A reproduction leaves the working tree as it found it: scratch tests and scripts go outside it. When the attempt shows the code is right, there is no finding. A P0 or P1 you could not reproduce is still reported, with `Unproven: <what would settle it>` in place of the proof; a P2 without proof is dropped.
+
 ## Calibration
 
 A short review with few findings is the **right** answer for a well-written PR: do not manufacture findings.
