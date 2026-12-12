@@ -40,7 +40,7 @@ A reproduction leaves the working tree as it found it. A scratch test or script 
 
 A proof is checked before it is acted on, and again after. A skill with its own refutation pass has done the first check.
 
-- **Before triage**, rerun each proof yourself: its command or its search, or its trace followed step by step. When that doesn't show what the finding claims, drop a P2 and mark a P0 or P1 `Unproven`.
+- **Before triage**, rerun each proof yourself: its command or its search, or its trace followed step by step. When it shows the code doing what is required, the finding is refuted: drop it, whatever its severity. When it settles nothing (the command can't run here, the output is unclear), drop a P2 and mark a P0 or P1 `Unproven`.
 - **After a fix**, rerun the same command or search and report what it shows now. A fix whose proof still fails is not a fix. Where the project tests that area, the reproduction becomes the regression test.
 
 ## Calibration
