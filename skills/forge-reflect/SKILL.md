@@ -58,7 +58,7 @@ git diff --name-only HEAD
 Follow the [review-delegation](_shared/review-delegation.md) process: it picks the review shape and aggregates the findings.
 
 **Inputs provided to sub-agent:** what review-delegation's *Inputs Required* lists.
-**Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2).
+**Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2), each with its proof.
 
 ### Step 3: Run Quality Gates
 
@@ -66,12 +66,12 @@ Run the project's lint, format, type check, and test commands (and coverage wher
 
 ### Step 4: Triage Findings
 
-Present each Finding to the user via AskUserQuestion with your recommendation, and let them decide whether to **fix now** or **defer**. Bias toward fix now:
+First rerun each finding's proof, per [Acting on a Finding](_shared/review-rubric.md#acting-on-a-finding). Then present each Finding that is left to the user via AskUserQuestion with its proof and your recommendation, and let them decide whether to **fix now** or **defer**. Bias toward fix now:
 - **Fix now**: default for in-scope findings and small follow-up work (e.g., missing tests, stale docs, duplicated lines, modest refactors that fit the current change)
 - **Defer**: only when the Finding is truly out of scope, materially expands the PR, or needs separate design/review (e.g., a cross-cutting refactor, a new feature, a separate migration strategy)
 
 Then:
-- **Fix now:** apply the fix and commit it
+- **Fix now:** apply the fix, rerun the finding's proof, and commit once it no longer shows the failure
 - **Deferred items:** create an Issue in the project's Issue tracker (see [issue-operations](_shared/issue-operations.md)) with context and proposed solution
 
 ### Step 5: Report
@@ -88,9 +88,11 @@ Report the findings (Step 2), quality gate results (Step 3), and triage outcomes
 ### Findings
 #### <file>
 - [P0/P1/P2] <finding>
+  Proof: <how it was reproduced and what that showed> (or `Unproven: <what would settle it>`)
 
 ### Finding Triage
-- Fixed: <what was addressed>
+- Fixed: <what was addressed>, proof rerun: <what it shows now>
+- Dropped: <finding>, proof rerun: <what it showed instead> (omit when none)
 - Deferred #<num>: <title>
 - (or: None identified)
 

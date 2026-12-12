@@ -13,7 +13,7 @@ One finding per comment, on the shortest range of lines that shows it:
 ````markdown
 **[P1] <imperative title, at most 80 characters>**
 
-<One paragraph: the input or state that triggers it, what happens then, and the evidence as `file:line`.>
+<One paragraph: the input or state that triggers it, what happens then, and the proof: the `file:line` steps that carry it there, or the search and what it returned.>
 
 ```suggestion
 <the replacement lines, only when they are the whole fix and at most 10 lines>

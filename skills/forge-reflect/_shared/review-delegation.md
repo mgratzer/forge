@@ -15,7 +15,7 @@ Before reviewing, collect:
 7. **Review materials**: read and collect (pushed, not referenced):
    - [forge-reviewer](roles/forge-reviewer.md) role
    - [review-dimensions](review-dimensions.md): the default checklist and the deep pass
-   - [review-rubric](review-rubric.md): P0–P3 severity taxonomy
+   - [review-rubric](review-rubric.md): P0–P3 severity taxonomy and the proof each finding needs
 
 ## Choose Review Shape
 
@@ -51,6 +51,6 @@ Wait for **all planned review passes** before proceeding.
 
 ## Aggregate Findings
 
-Deduplicate across passes, keeping the highest severity; group by file, then by severity (P0 → P1 → P2); drop P3.
+Deduplicate across passes, keeping the highest severity and its proof; group by file, then by severity (P0 → P1 → P2); drop P3, and any finding that came back with neither a `Proof:` nor an `Unproven:` line.
 
-Return the aggregated findings to the calling skill for triage.
+Return the aggregated findings, each with its proof, to the calling skill for triage.

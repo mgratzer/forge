@@ -28,11 +28,13 @@ Execute the full [forge-implement](../forge-implement/SKILL.md) process with one
 **Fresh-context review**: run it however clean the change looks, following [review-delegation](_shared/review-delegation.md). This session wrote the diff, so even a tiny one goes to a fresh-context reviewer.
 
 **Inputs provided to sub-agent:** what review-delegation's *Inputs Required* lists.
-**Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2).
+**Expected output:** Deduplicated findings grouped by file with severity tags (P0/P1/P2), each with its proof.
 
 ### Step 3: Triage Findings
 
-**Attended (default):** present each finding to the user with a recommendation, biased hard toward **fix now**: defer only what materially expands the PR's scope or is truly out of scope.
+First rerun each finding's proof, and rerun it again after its fix, per [Acting on a Finding](_shared/review-rubric.md#acting-on-a-finding).
+
+**Attended (default):** present each finding to the user with its proof and a recommendation, biased hard toward **fix now**: defer only what materially expands the PR's scope or is truly out of scope.
 
 **Unattended:** triage per [Unattended Triage](_shared/review-rubric.md#unattended-triage).
 
@@ -66,7 +68,8 @@ Report implementation, review, guard, and land results together.
 
 ### Review Findings
 - Simplify: applied <n> edits | nothing to simplify | covered by review (no simplification skill)
-- Fixed in PR: <list or "none">
+- Fixed in PR: <list, each with what its proof shows now, or "none">
+- Dropped: <findings whose proof did not hold on rerun> (omit when none)
 - Deferred: #<issue> (<title>), or "none"
 
 ### Guard   (guard mode only: the Passes, Rounds, and Open sections from forge-guard; Result above is authoritative)
