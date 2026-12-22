@@ -90,6 +90,8 @@ The Claude Code plugin adds the lens: a pane beside the session that follows a f
 
 **Claude Code plugin.** `/plugin install forge --marketplace mgratzer/forge` brings the skills and the lens. The plugin tracks commits on `main`: update with `claude plugin update forge@forge`, or turn on auto-update for the marketplace under `/plugin`.
 
+**Pi Roam.** Install the skills with npx (below), then the [forge plugin for Pi Roam](https://github.com/mgratzer/pi-forge) for the lens: a Forge pane in each session's "+" menu. Its `scripts/install-commands.sh` writes a prompt template per skill, so `/forge-ship 42` works in Pi Roam's composer too.
+
 **npx skills.** `npx skills add mgratzer/forge` detects your agents and installs the skills to each of them ([skills.sh](https://skills.sh)).
 
 **Manual.** Symlink the skills into your agent's skills directory:

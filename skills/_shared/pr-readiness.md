@@ -18,7 +18,7 @@ Exit status 2 means `gh` failed, with its message on stderr: the tooling is brok
 
 Run one at a time, CI first, then the review. A push starts them over, and a terminal state ends them: stop one still running. Woken with nothing to react to while a wait still runs, end the turn again.
 
-A runtime may also watch the PR and wake the session with events, such as a CI failure, a conflict or a comment. An event doesn't replace a wait: a watcher need not report green, so a clean PR can get no event, and only the CI wait carries it on to its terminal state. On Claude Code, also read [runtimes/claude-code](runtimes/claude-code.md).
+A runtime may also watch the PR and wake the session with events, such as a CI failure, a conflict or a comment. An event doesn't replace a wait: a watcher need not report green, so a clean PR can get no event, and only the CI wait carries it on to its terminal state. On Claude Code, also read [runtimes/claude-code](runtimes/claude-code.md); on Pi Roam, [runtimes/pi-roam](runtimes/pi-roam.md).
 
 ## Mergeable
 
