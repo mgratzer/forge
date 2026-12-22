@@ -29,7 +29,7 @@ Use the format matching the work performed.
 | Known risks | <risks> | <where documented> |
 | Fresh-checkout step | <named / marked TODO / not needed> | <action> |
 | Run recipe | <complete / parts marked TODO / nothing to run> | <action> |
-| Unattended shipping | <section added / audited / declined / skipped: no PRs>; CI <present / none> | <action> |
+| Unattended shipping | <section added / audited / declined / skipped: no PRs>; CI <required: <checks> / present, not required / unreadable: <file> / none> | <action> |
 
 ### Supporting Files
 <CLAUDE.md removed, or reduced to an @AGENTS.md import (only when one existed)>

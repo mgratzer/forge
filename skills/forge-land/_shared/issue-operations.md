@@ -18,11 +18,10 @@ Given a title, body, and labels:
 ```bash
 gh issue create \
   --title "<title>" \
-  --body "$(cat <<'ISSUE_EOF'
+  --label "<labels>" \
+  --body-file - <<'ISSUE_EOF'
 <body>
 ISSUE_EOF
-)" \
-  --label "<labels>"
 ```
 
 **Markdown:** follow *Creating an issue* in the [plan-folder-spec](plan-folder-spec.md), then commit the new files.

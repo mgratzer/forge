@@ -26,19 +26,20 @@ A runtime may also watch the PR and wake the session with events, such as a CI f
 
 ## CI
 
-`ci-wait` returns once no check is pending and prints one word:
+`ci-wait` returns once no check is pending and every Actions check suite of the head commit has completed, and prints one word:
 
 | Output | Means |
 |--------|-------|
 | `pass` | every check passed |
-| `fail` | a check failed: sort each one `failed-checks` lists |
+| `fail` | a check failed or was cancelled, or GitHub could not read a workflow file: sort each one `failed-checks` lists |
 | `pending` | the 60-minute cap, re-runs included, came first |
 | `none` | no check registered within 3 minutes of the push: the repository has no CI |
 
 `failed-checks` prints one JSON object per failed check, with its Actions `run` and `attempt`, and `base`: the same check's conclusion on the base branch's latest completed run of its workflow (`base_run`). Read a log with `gh run view <run> --log-failed | grep -nE 'error|✗|FAIL|Error:' | head -50`, widening only if this is not enough, and the base run's the same way. Then sort:
 
 - **Pre-existing**: `base` is a failure with the same errors in the base run's log; an error the base run doesn't show makes it Caused. With `base_run` null (a stacked base, a workflow that runs only on pull requests), this can't be shown: sort on the log alone.
-- **Flaky**: the log shows infrastructure trouble unrelated to the diff (a timeout, a registry or network error, a lost runner), and the check doesn't fail on base.
+- **Unreadable workflow**: `name` is `unreadable workflow file`. GitHub could not parse a file under `.github/workflows/`, so none of its checks ran; the repository's Actions tab names the file. It is never Pre-existing, whatever `base` says: it's Caused when the diff touches the file, and otherwise goes to the human like a check that isn't an Actions job.
+- **Flaky**: the log shows infrastructure trouble unrelated to the diff (a timeout, a registry or network error, a lost runner), and the check doesn't fail on base. A cancelled check usually hit its job's time limit; the run's annotations say so.
 - **Caused**: everything else.
 - **Not an Actions job**: a failed check with an empty `workflow` (an external status or app) can't be compared or rerun.
 

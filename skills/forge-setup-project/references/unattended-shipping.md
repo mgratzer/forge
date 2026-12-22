@@ -37,6 +37,16 @@ Write globs that match tracked files today (`git ls-files ':(glob)<glob>'`). Sho
 
 **No CI** (no workflow or pipeline config): guard and land treat a PR without checks as passing. Say so in the summary's Agent Readiness table.
 
+**CI that nothing enforces.** Guard and land ask whether CI passed; only a required check on the default branch stops a merge when they are wrong or weren't asked. Read both facts, and put what is missing in the summary's Agent Readiness table and next steps:
+
+```bash
+gh run list --branch <default> --limit 5 --json name,conclusion   # a name that is the file's path, failing: GitHub can't read the workflow, so no check runs
+gh api "repos/{owner}/{repo}/branches/<default>" --jq .protection.required_status_checks.contexts
+gh api "repos/{owner}/{repo}/rules/branches/<default>" --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]'
+```
+
+With neither listing a check, name the jobs to require: those that run on every PR, since a job its `if:` skips counts as passed. Branch rules are the user's to change: give the step, never take it.
+
 ## Auto-merge
 
 Never write an `Auto-merge` line, and leave an existing one as the user set it. In the summary's next steps, say it is a later opt-in: add `Auto-merge: low-risk` after agreeing with several of `forge-land`'s `merge-ready` verdicts on real PRs.

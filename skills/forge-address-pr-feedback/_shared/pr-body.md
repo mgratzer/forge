@@ -55,7 +55,7 @@ Number the steps. They stay inside the `[!WARNING]` block: every line, fenced co
 
 ## Plan
 
-Copy the Plan as last approved, verbatim, and never rewrite it to match the code: `forge-land` compares it with the diff the PR opened with. When a person changes the Plan after approving it, the body carries the changed Plan. Only a person changes a Plan: a change the run made on its own, attended or not, is a Deviation. List each Deviation (see CONTEXT.md) with its reason; an unstated one sends the PR to review.
+Copy the Plan as last approved, verbatim, and never rewrite it to match the code: `forge-land` compares it with the diff the PR opened with. When a person changes the Plan after approving it, the body carries the changed Plan. Only a person changes a Plan: a change the run made on its own, attended or not, is a Deviation. List each Deviation with its reason; an unstated one sends the PR to review.
 
 The summary names who stood behind the Plan, so the PR never claims an approval nobody gave:
 

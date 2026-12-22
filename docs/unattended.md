@@ -72,6 +72,10 @@ With `--report [<file>]` the reviewer posts nothing and returns the same finding
 
 Forge ships nothing that starts the reviewer, for the reason it ships no launcher. Start it by hand once the PR is open, from your launcher when `FORGE_STATUS_CMD` reports `waiting`, or from a CI job on the pull request's `opened` and `synchronize` events. A CI job needs a user's token for `gh` (a personal access token or a bot account's): the reviewer asks GitHub who it is, which a workflow's default `GITHUB_TOKEN` can't answer. A run on a commit it already reviewed posts no review, so starting it too often costs little. After a push it judges its earlier findings against the new code and reviews only what changed since.
 
+## Where it runs
+
+Guard, land and the peer reviewer need `gh` with GitHub's GraphQL API: `gh pr` and `gh issue` use it, and only it says whether a review thread is resolved. Claude Code's hosted cloud sessions (`claude --cloud`, threads in Projects) [reject GraphQL](https://code.claude.com/docs/en/cloud-environments), also with a `GH_TOKEN` of your own, so run unattended shipping on your own machine or server.
+
 ## Setup
 
 Once per user:
@@ -84,6 +88,7 @@ Once per project (`/forge-setup-project` covers the `## Unattended Shipping` sec
 - [ ] Add the `## Unattended Shipping` section to `AGENTS.md` ([unattended-config](../skills/_shared/unattended-config.md))
 - [ ] Say in `AGENTS.md` how a fresh checkout gets ready to run the tests (dependencies, its own test database and ports)
 - [ ] Give agents a way to run the app: a run skill (Claude Code: `/run`) or run commands in `AGENTS.md` ([exercise](../skills/_shared/exercise.md)). Without one, code PRs report `not exercised` and never reach `merge-ready`
+- [ ] Require the CI jobs that run on every PR on the default branch, for admins too, since agents push and merge as you. Guard and land only read CI; a required check is what refuses the merge when they are wrong or someone merges past them
 - [ ] Optionally, create the labels above to get a queue of PRs waiting on you
 - [ ] Later, once you have agreed with several of land's `merge-ready` verdicts on real PRs, optionally add `Auto-merge: low-risk` to the section, in a PR you merge yourself. Try it in a sandbox repository first
 

@@ -13,7 +13,7 @@ Run all applicable checks:
 - [ ] **Code generators**: run codegen, verify output is current (`git diff --stat -- generated/`).
 - [ ] **Config placement**: grep for where similar config is consumed before placing a new value, so it is actually read.
 - [ ] **External services**: verify dependencies are reachable and authenticated (health check or known-good request).
-- [ ] **Env vars / secrets**: confirm required variables exist (`echo "${VAR:?not set}"`).
+- [ ] **Env vars / secrets**: confirm required variables exist without printing them (`: "${VAR:?not set}"`).
 - [ ] **Existing implementations**: grep for code that already does something similar, by the calls it makes as well as its name: each goes in the Plan's design block, to call or extend.
 
 Skip a check only when its failure mode is impossible for this work (no new config, no external dependency).
