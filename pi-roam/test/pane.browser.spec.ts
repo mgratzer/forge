@@ -1,3 +1,4 @@
+// Named .spec.ts, as every test here: `claude plugin test` at the repository's root runs every *.test.ts below it.
 // The Forge pane on a real page: a session in a git repository, a typed `/forge-ship --guard 42` answered by the test
 // model with findings and a risk verdict, the pane opened beside the transcript; then the demo. Needs a Chromium:
 // `CHROMIUM_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:browser`. Screenshots go to
