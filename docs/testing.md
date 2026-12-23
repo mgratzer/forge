@@ -66,6 +66,9 @@ On a sandbox PR with one planted defect (a route that skips the team check the p
 - The peer reviewer fails (a Copilot error or rate-limit review): it ends in `needs-human`, naming the reviewer and its message, without re-requesting.
 - The could-not-review note above an overview counts as the review.
 - `--max-rounds 1` against two rounds of feedback: ends in `needs-human`.
+- A push while CI still runs, on a workflow with a `concurrency` group and a job that `needs` another: `ci-wait` started within 20 seconds of the push waits for the dependent job and prints its result, never an early `pass`.
+- A job that hits its `timeout-minutes`: `ci-wait` prints `fail`, and `failed-checks` lists the cancelled job.
+- A base branch whose workflow file GitHub can't parse (a plain `run:` holding `: `): `ci-wait` prints `fail`, `failed-checks` lists `unreadable workflow file`, and guard and land end in `needs-human`.
 - A check that already fails on the base branch: left alone. A check that fails only on its first attempt: rerun once and waited for. Neither costs a round.
 - A conflicting commit pushed to the base branch: merged in and resolved, and it still ends in `review-ready`.
 - With `Peer reviewer:` set to the agent's own login: the guard requests no review, waits, and counts a `forge-review` review posted from that login after the push; its findings are addressed like any reviewer's.

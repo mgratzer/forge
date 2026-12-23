@@ -12,7 +12,7 @@ Work through the unresolved review feedback on a pull request, one item at a tim
 
 PR number or URL (`$ARGUMENTS`; auto-detects from current branch if omitted). Optional: `-- <additional context>` for prioritization guidance.
 
-**Unattended mode:** `--unattended` never asks; Steps 2 and 3 say what happens instead.
+**Unattended mode:** `--unattended` never asks; Step 2 says what happens instead.
 
 ## Process
 

@@ -17,16 +17,23 @@
 #   ci-wait [<PR>] [--after-push] [--until <epoch>]
 #     Waits until no check is pending, polling every 30 seconds, then prints
 #     one word: pass | fail | pending (the cap came first) | none (no CI).
-#     fail: a check is in gh's fail bucket. The cap is 60 minutes, or --until.
+#     fail: a check is in gh's fail or cancel bucket; a job that hit its time
+#     limit is cancelled. pass also needs every Actions check suite of the head
+#     commit completed: a job with `needs` registers no check until the job
+#     before it ends, so the checks alone can all be done too early. The cap is
+#     60 minutes, or --until.
 #     "No checks reported" means not registered yet until 3 minutes after the
 #     head commit's time, or, with --after-push, after the wait first started;
-#     after that it prints none.
+#     after that it prints none, or fail when GitHub could not read a workflow
+#     file: that run fails before it registers any check.
 #
 #   failed-checks [<PR>]
-#     One JSON object per check in the fail bucket, keys in this order:
+#     One JSON object per check in the fail or cancel bucket, keys in this order:
 #     {"name","workflow","link","run","attempt","base_run","base"}
 #     workflow "" and run null: not an Actions job. attempt: the run's attempt.
 #     base_run: the base branch's latest completed run of the same workflow.
+#     A workflow file GitHub could not read has no check and no run to link:
+#     it is listed as name "unreadable workflow file", workflow "", run null.
 #     base: that run's conclusion for the job of the same name, "missing" when
 #     the run has no such job; base_run and base are null without such a run.
 #
@@ -127,7 +134,17 @@ def message:
 JQ
 }
 
-F_CI='[.[].bucket] | if any(. == "pending") then "pending" elif any(. == "fail") then "fail" else "pass" end'
+F_CI='[.[].bucket] | if any(. == "pending") then "pending" elif any(. == "fail" or . == "cancel") then "fail" else "pass" end'
+
+# The head commit's Actions check suites, one per workflow run. A suite that
+# failed without a single check is a workflow file GitHub could not read.
+# (Runs listed by commit are no substitute: that search misses some.)
+D_SUITES='def suites: [.check_suites[] | select(.app.slug == "github-actions")];
+def unreadable: .conclusion == "failure" and .latest_check_runs_count == 0;'
+
+F_SUITES="$D_SUITES"'suites | if any(.[]; .status != "completed") then "pending" elif any(.[]; unreadable) then "fail" else "pass" end'
+
+F_UNREADABLE="$D_SUITES"'suites | map(select(unreadable)) | length'
 
 F_REVIEW_WAIT='(if since == "" then .commits[-1].committedDate else since end) as $since
 | [.reviews[] | select((.submittedAt // "") >= $since and peer) | kind]
@@ -224,6 +241,13 @@ poll() {
 	done
 }
 
+# The check suites of the head commit, through a filter; the result in POLL_OUT
+head_suites() {
+	local sha
+	sha=$(gh pr view "$URL" --json headRefOid --jq .headRefOid) || exit 2
+	poll api --hostname "$HOST" "repos/$OWNER/$REPO/commits/$sha/check-suites?per_page=100" --jq "$1"
+}
+
 cmd_mergeable() {
 	local r i=1
 	while :; do
@@ -246,6 +270,9 @@ cmd_ci_wait() {
 	echo "pr-state: ci-wait until $until (re-run a timed-out call with --until $until)" >&2
 	while :; do
 		poll pr checks "$URL" --json bucket --jq "$F_CI"
+		if [ "$POLL_OUT" = pass ]; then
+			head_suites "$F_SUITES"
+		fi
 		now=$(date +%s)
 		case $POLL_OUT in
 		pass | fail)
@@ -260,7 +287,11 @@ cmd_ci_wait() {
 				head=$(gh pr view "$URL" --json commits --jq '.commits[-1].committedDate | fromdateiso8601 | floor') || exit 2
 				[ $((head + CI_GRACE)) -le "$grace" ] || grace=$((head + CI_GRACE))
 			fi
-			[ "$now" -lt "$grace" ] || { echo none; return; }
+			if [ "$now" -ge "$grace" ]; then
+				head_suites "$F_SUITES"
+				case $POLL_OUT in fail) echo fail ;; *) echo none ;; esac
+				return
+			fi
 			;;
 		esac
 		sleep "$POLL"
@@ -272,12 +303,14 @@ cmd_failed_checks() {
 	us=$'\037'
 	base=$(gh pr view "$URL" --json baseRefName --jq .baseRefName) || exit 2
 	list=$(gh pr checks "$URL" --json name,bucket,workflow,link \
-		--jq ".[] | select(.bucket == \"fail\") | [.name, (.workflow // \"\"), (.link // \"\")] | join(\"\\u001f\")" 2>"$ERR")
-	if [ -z "$list" ]; then
-		grep -q 'no checks reported' "$ERR" && return 0
-		[ -s "$ERR" ] && { cat "$ERR" >&2; exit 2; }
-		return 0
+		--jq ".[] | select(.bucket == \"fail\" or .bucket == \"cancel\") | [.name, (.workflow // \"\"), (.link // \"\")] | join(\"\\u001f\")" 2>"$ERR")
+	if [ -z "$list" ] && [ -s "$ERR" ] && ! grep -q 'no checks reported' "$ERR"; then
+		cat "$ERR" >&2
+		exit 2
 	fi
+	head_suites "$F_UNREADABLE"
+	[ "${POLL_OUT:-0}" = 0 ] || list="$list
+unreadable workflow file$us$us$URL/checks"
 	while IFS=$us read -r name workflow link; do
 		[ -n "$name" ] || continue
 		run=null attempt=null base_run=null conclusion=null
