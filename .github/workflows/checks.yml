@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [main, fix/ci-workflow-yaml]
+    branches: [main]
   pull_request:
 
 jobs:
