@@ -21,10 +21,6 @@ A forge is where raw material meets intention. You bring the codebase; these ski
 
 ---
 
-<p align="center">
-  <img src="docs/images/lens.png" width="480" alt="The forge lens beside a Claude Code session: a guarded ship run with its current state, the next command, the pipeline, the PR's CI, review findings, the risk verdict and a timeline">
-</p>
-
 ## Quick Start
 
 Install forge one way per machine:
