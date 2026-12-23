@@ -227,4 +227,38 @@ describe("replay", () => {
 		const split = splitInput(`<sender kind="person" person="p" name="A"/><chat>B: hi</chat>/forge-ship 1`);
 		assert.deepEqual(split, { sender: "person", said: "/forge-ship 1", blocks: "" });
 	});
+
+	test("land sent after a ship run continues its journey on the PR it opened", () => {
+		const entries = [
+			user(person("/forge-ship --guard 42")),
+			call("c1", "bash", { command: 'gh pr create --title "feat: x" --body-file /tmp/b' }),
+			result("c1", "bash", "https://github.com/acme/notes/pull/88\n"),
+			call("c2", "bash", { command: status("review-ready", "needs review") }),
+			result("c2", "bash", ""),
+			user(person("/forge-land 88")),
+		];
+		const { model: m, pr } = replay(entries, "acme/notes");
+		const first = entries[0]?.model?.[0] as { timestamp: number };
+		assert.equal(m.run?.skill, "land");
+		assert.equal(m.run?.startedAt, first.timestamp);
+		assert.deepEqual(m.run?.origin, { kind: "issue", number: 42 });
+		assert.deepEqual(
+			m.timeline.map((s) => s.state),
+			["start", "review-ready", "start"],
+		);
+		assert.deepEqual(pr, { number: 88 });
+	});
+
+	test("a ship run after another starts over", () => {
+		const entries = [
+			user(person("/forge-ship 1")),
+			call("c1", "bash", { command: "gh pr create --fill" }),
+			result("c1", "bash", "https://github.com/acme/notes/pull/5"),
+			user(person("/forge-ship 2")),
+		];
+		const { model: m, pr } = replay(entries, "acme/notes");
+		assert.equal(m.run?.args, "2");
+		assert.equal(m.timeline.length, 1);
+		assert.equal(pr, null);
+	});
 });

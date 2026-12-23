@@ -1,6 +1,6 @@
 // Pure readers of forge's text contracts: the status line, reviewer findings,
 // the ## Risk section and the Unattended Shipping config.
-import type { Checks, Finding, Next, Pr, Risk, Run, Setting } from "../types/index.d.ts";
+import type { Checks, Finding, Next, Origin, Pr, Risk, Run, Setting } from "../types/index.d.ts";
 
 export const PIPELINE: readonly string[] = [
 	"setup-project",
@@ -309,16 +309,12 @@ export const ago = (now: number, at: number): string => span(now - at);
 // however long ago it ran: +0s, +12m, +1h05
 export const intoRun = (start: number, at: number): string => `+${span(at - start)}`;
 
-// Where a run came from: the Issue, plan file or description ship and implement take, the PR
-// the others name, or nothing named (the branch's PR)
-export type Origin =
-	| { kind: "issue"; number: number }
-	| { kind: "plan"; path: string }
-	| { kind: "text"; text: string }
-	| { kind: "pr"; number: number };
-
+// Where a run came from: the origin it carries on from the run it continues, the Issue, plan
+// file or description ship and implement take, the PR the others name, or nothing named (the
+// branch's PR)
 export function originOf(run: Run | null): Origin | null {
 	if (!run) return null;
+	if (run.origin) return run.origin;
 	const n = argNumber(run.args);
 	if (!["ship", "implement"].includes(run.skill))
 		return n !== null && PR_INPUT.includes(run.skill) ? { kind: "pr", number: n } : null;

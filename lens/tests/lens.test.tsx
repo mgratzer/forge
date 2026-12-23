@@ -380,3 +380,35 @@ test("overview: where a run came from, the risk lines worth a look, a setting as
 	expect(parse.settingText("Auto-merge", "low-risk")).toContain("land merges");
 	expect(parse.settingText("Max guard rounds", "3")).toBe("3");
 });
+
+const GH_PR: model.GhPr = {
+	number: 88,
+	url: "https://github.com/acme/notes/pull/88",
+	title: "feat: limits",
+	headRefName: "feat/42-limits",
+	headRefOid: "3f9c2a1e8b",
+	state: "OPEN",
+	mergeable: "MERGEABLE",
+	reviewDecision: "",
+	statusCheckRollup: [],
+	body: "",
+};
+
+test("land on the PR a ship run opened continues its journey; a run on another PR starts over", () => {
+	let m = model.startRun(model.EMPTY, "ship", "--guard 42", 0);
+	m = model.applyStatus(m, "implementing", "Issue #42", 1);
+	m = model.withPr(m, { ...GH_PR, number: 88 }, 2);
+	m = model.applyStatus(m, "review-ready", "needs review", 3);
+	const land = model.startRun(m, "land", "88", 10);
+	expect(land.run?.skill).toBe("land");
+	expect(land.run?.startedAt).toBe(0);
+	expect(parse.originOf(land.run)).toEqual({ kind: "issue", number: 42 });
+	expect(land.pr?.number).toBe(88);
+	expect(land.timeline.map((s) => s.state)).toEqual(["start", "implementing", "review-ready", "start"]);
+	expect(land.visited).toContain("implement");
+	// the branch's PR, unnamed, is the same journey too
+	expect(model.startRun(m, "guard", "", 10).run?.startedAt).toBe(0);
+	const other = model.startRun(m, "land", "91", 10);
+	expect(other.run?.startedAt).toBe(10);
+	expect(other.pr).toBe(null);
+});

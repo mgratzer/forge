@@ -68,6 +68,8 @@ const COMMAND_TOOLS = new Set(["bash", "codemode"]);
 function ask(w: Walk, n: number | null): void {
 	w.pr = { number: n ?? w.pr?.number ?? null };
 	w.prBump += 1;
+	// The model knows it too: a guard or land run on the same PR continues the run before (`model.startRun`).
+	w.m = model.askPr(w.m, w.pr.number);
 }
 
 /** The text of a message's text parts, joined. */
@@ -140,10 +142,9 @@ function onUser(w: Walk, text: string, at: number): void {
 	w.m = started.typed
 		? model.startRun(w.m, started.skill, started.args, at)
 		: model.enterSkill(w.m, started.skill, started.args, at);
-	if (w.m.want.pr !== null || w.m.want.isBranchPr) {
-		w.pr = null;
-		ask(w, w.m.want.pr);
-	} else w.pr = null;
+	// A run of its own forgets the PR before; one continuing it (its journey's start kept) reads the same PR.
+	if (w.m.run?.startedAt === at) w.pr = null;
+	if (w.m.want.pr !== null || w.m.want.isBranchPr) ask(w, w.m.want.pr);
 }
 
 /** What a call says as it starts: a skill file read, the stage starts a status call reports. */

@@ -544,8 +544,8 @@ function Pipeline({ model: m }: { readonly model: Model }) {
 }
 
 /**
- * The risk verdict: low risk only when judged so on the PR's head; where to look and the checks that found something,
- * the checks that passed folded under their count.
+ * The risk verdict: low risk only when judged so on the PR's head, and where to look; the checks behind it folded, those
+ * that found something first.
  */
 function RiskCard({ risk, result, pr }: { readonly risk: Risk; readonly result: string; readonly pr: Pr | null }) {
 	const { t } = useMessages(messages);
@@ -576,17 +576,15 @@ function RiskCard({ risk, result, pr }: { readonly risk: Risk; readonly result: 
 					</li>
 				))}
 			</ul>
-			<ul className={styles.bullets}>
-				{loud.map((b) => (
-					<li key={b}>
-						<Inline text={b} />
-					</li>
-				))}
-			</ul>
-			{quiet.length > 0 ? (
+			{risk.bullets.length > 0 ? (
 				<details className={styles.fold}>
-					<summary>{t("checksOk", String(quiet.length))}</summary>
+					<summary>{t("why", String(loud.length), String(quiet.length))}</summary>
 					<ul className={styles.bullets}>
+						{loud.map((b) => (
+							<li key={b}>
+								<Inline text={b} />
+							</li>
+						))}
 						{quiet.map((b) => (
 							<li className={styles.muted} key={b}>
 								<Inline text={b} />
