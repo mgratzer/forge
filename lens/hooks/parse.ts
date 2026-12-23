@@ -293,3 +293,18 @@ export function resultText(result: unknown): string {
 	}
 	return parts.join("\n");
 }
+
+// A span of time, short: 42s, 12m, 1h05 (minutes stay exact past the hour)
+export function span(ms: number): string {
+	const s = Math.max(0, Math.round(ms / 1000));
+	if (s < 60) return `${s}s`;
+	const m = Math.floor(s / 60);
+	return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
+}
+
+// How long ago something happened: 42s, 12m, 1h05
+export const ago = (now: number, at: number): string => span(now - at);
+
+// When a stage came, counted from the run's start, so the rows of one run tell apart
+// however long ago it ran: +0s, +12m, +1h05
+export const intoRun = (start: number, at: number): string => `+${span(at - start)}`;

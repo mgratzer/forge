@@ -176,7 +176,7 @@
 
 .timeline li {
 	display: grid;
-	grid-template-columns: 2.5em auto 1fr;
+	grid-template-columns: 3.5em auto 1fr;
 	gap: 0.5em;
 	font-size: 0.8125rem;
 	overflow-wrap: anywhere;
@@ -241,4 +241,10 @@
 	white-space: nowrap;
 	text-overflow: ellipsis;
 	font-size: 0.8125rem;
+}
+
+/* A row's time into the run, right-aligned so the rows' digits line up. */
+.timeline li > span:first-child {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
 }

@@ -353,3 +353,12 @@ test("a run's step: land's own wait, a citation behind the run, and a read of se
 	expect(parse.skillStep("cat ~/s/forge-guard/SKILL.md ~/s/forge-guard/SKILL.md")).toBe("guard");
 	expect(parse.skillStep("cat ~/s/forge-ship/SKILL.md ~/s/forge-guard/SKILL.md")).toBe("guard");
 });
+
+test("times: a stage counts from its run's start, a span keeps its minutes past the hour", () => {
+	const start = 1_000_000;
+	expect(parse.intoRun(start, start)).toBe("+0s");
+	expect(parse.intoRun(start, start + 42_000)).toBe("+42s");
+	expect(parse.intoRun(start, start + 12 * 60_000)).toBe("+12m");
+	expect(parse.intoRun(start, start + 65 * 60_000)).toBe("+1h05");
+	expect(parse.ago(start + 2 * 3_600_000, start)).toBe("2h00");
+});

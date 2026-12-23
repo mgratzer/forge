@@ -227,12 +227,6 @@ function Inline({ text }: { readonly text: string }) {
 	);
 }
 
-/** How long ago, short: 12s, 4m, 2h. */
-function ago(now: number, at: number): string {
-	const s = Math.max(0, Math.round((now - at) / 1000));
-	return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
-}
-
 /** A pipeline row's mark by its state. */
 const STEP_MARK: Record<StepState, string> = {
 	now: "●",
@@ -296,7 +290,7 @@ export function Lens({ model: m, now, canSend, prWhy, onSend, onToggle, onRefres
 							{run.isDemo ? <span className={styles.tag}>{t("demoTag")}</span> : null}
 						</Text>
 						<Text className={styles.muted}>
-							{t("started", ago(now, run.startedAt))}
+							{t("started", parse.ago(now, run.startedAt))}
 							{run.terminal ? t("ended", run.terminal) : ""}
 						</Text>
 					</>
@@ -407,7 +401,7 @@ export function Lens({ model: m, now, canSend, prWhy, onSend, onToggle, onRefres
 					<ul className={styles.timeline}>
 						{m.timeline.slice(-6).map((s, i) => (
 							<li key={`${s.at}-${i}`}>
-								<span className={styles.muted}>{ago(now, s.at).padStart(4)}</span>
+								<span className={styles.muted}>{parse.intoRun(run?.startedAt ?? s.at, s.at)}</span>
 								<span className={`${styles.state} ${tone(STATE_TONE[s.state])}`}>{s.state}</span>
 								<span className={styles.muted}>{s.detail}</span>
 							</li>

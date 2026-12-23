@@ -2,8 +2,10 @@ import type { EngineInterface } from "claude-code";
 
 import type { Config, Finding, Next, Pr, Risk, Run, Stage } from "../types/index.d.ts";
 import {
+	ago,
 	currentStep,
 	DEFAULT_ROUNDS,
+	intoRun,
 	isLowRisk,
 	isOnHead,
 	issueOf,
@@ -41,11 +43,6 @@ const STATE_COLOR: Record<string, string> = {
 };
 
 const SEVERITY_COLOR: Record<string, string> = { P0: "error", P1: "warning", P2: "suggestion" };
-
-function ago(now: number, at: number): string {
-	const s = Math.max(0, Math.round((now - at) / 1000));
-	return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
-}
 
 type LensProps = {
 	ui: Ui;
@@ -194,7 +191,7 @@ export function Lens(p: LensProps) {
 					<Text dimColor>TIMELINE</Text>
 					{p.timeline.slice(-5).map((s) => (
 						<Text wrap="truncate">
-							<Text dimColor>{ago(p.now, s.at).padStart(4)} </Text>
+							<Text dimColor>{intoRun(p.run?.startedAt ?? s.at, s.at).padStart(6)} </Text>
 							<Text color={STATE_COLOR[s.state] ?? "subtle"}>{s.state.padEnd(13)}</Text>
 							<Text dimColor>{s.detail}</Text>
 						</Text>
