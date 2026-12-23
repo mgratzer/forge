@@ -1,6 +1,6 @@
-// The forge lens pane: a session's side entry over the conversation the view is bound to. It reads the transcript
-// (`transcript.ts`), replays it through the lens's pure model (`lens/`), and asks the machine (`ForgeLens`) for the
-// repository's AGENTS.md and the PR as `gh` sees it. What the person checks off and the demo live in the pane.
+// The lens pane: the session's transcript replayed through the shared lens modules, with the
+// repository and the PR read on the session's machine. Checked-off findings and the demo live
+// only in the pane.
 
 import { Button, CopyButton, Text } from "@earendil-works/elanor-react";
 import { type Context, type SessionId, uuidv7, withAbortSignal } from "@earendil-works/pi-roam/v1";
@@ -12,19 +12,17 @@ import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useState } from "react";
 import * as demo from "../lens/hooks/demo.ts";
 import * as model from "../lens/hooks/model.ts";
-import type { StepState } from "../lens/hooks/parse.ts";
 import * as parse from "../lens/hooks/parse.ts";
-import type { Config, Finding, Model, Pr, Risk, Run } from "../lens/types/index.d.ts";
-import { ForgeLens, type Project } from "./contract.ts";
+import type { Finding, Model, Pr, Risk, Run } from "../lens/types/index.d.ts";
+import { ForgeLens } from "./contract.ts";
 import { replay } from "./lens/replay.ts";
 import styles from "./lens.module.css";
 import { messages } from "./messages.ts";
 import { useBusy, useLensEntries } from "./transcript.ts";
 
-/** Reads nothing: the feed's ticks alone. */
 const NO_READ = [] as const;
 
-/** A value asked of the server per key (vcs's `useLoad`, smaller): the answer for the key shown, the last one kept. */
+// The server's answer for `key`, asked again when the key changes
 function useLoad<T>(key: string | undefined, load: (ctx: Context) => Promise<T>) {
 	const action = useAction();
 	const [answer, setAnswer] = useState<{ key: string; value?: T; error?: string }>();
@@ -42,7 +40,6 @@ function useLoad<T>(key: string | undefined, load: (ctx: Context) => Promise<T>)
 	return answer;
 }
 
-/** The clock the pane draws "ago" with: every few seconds. */
 function useNow(ms: number): number {
 	const [now, setNow] = useState(() => Date.now());
 	useEffect(() => {
@@ -52,7 +49,6 @@ function useNow(ms: number): number {
 	return now;
 }
 
-/** The side entry: where the conversation works, then the lens over it. */
 export function LensPaneView({ session, conversation }: SidePartProps<undefined>) {
 	const { t } = useMessages(messages);
 	const where = useConversationLocation(session, conversation);
@@ -75,20 +71,6 @@ export function LensPaneView({ session, conversation }: SidePartProps<undefined>
 	}
 }
 
-/** The repository's settings the lens shows (`Config`) from what the machine answered. */
-function configOf(project: Project | undefined): Config | null {
-	if (project === undefined || project.kind === "none") return null;
-	const agents = project.agents ?? "";
-	return {
-		root: project.root,
-		hasAgents: project.agents !== undefined,
-		...parse.unattended(agents),
-		tracker: project.hasPlan ? "plan" : "github",
-		env: [],
-	};
-}
-
-/** The lens for the conversation `conversation` of `session`, working at `location`. */
 function LensOver({
 	session,
 	conversation,
@@ -112,16 +94,17 @@ function LensOver({
 	const [demoModel, setDemoModel] = useState<Model | null>(null);
 	const send = useAction(feed.kind === "ready" ? feed.held : undefined);
 
-	// The project: read as the pane opens, at each turn's end and on Refresh.
+	// The repository: read as the pane opens, at each turn's end and on Refresh
 	const turns = entries.kind === "ready" ? entries.turns : 0;
-	const projectKey = lens && location ? `${turns}:${refreshes}` : undefined;
-	const project = useLoad(projectKey, (ctx) => lens!.project({ at: location! }, ctx));
-	const config = configOf(project?.value);
-	const slug = parse.repoSlug(project?.value?.kind === "repository" ? project.value.remote : null);
+	const project = useLoad(lens && location ? `${turns}:${refreshes}` : undefined, (ctx) =>
+		lens!.project({ at: location! }, ctx),
+	);
+	const repo = project?.value?.kind === "repository" ? project.value : undefined;
+	const slug = parse.repoSlug(repo?.remote ?? null);
 
 	const replayed = useMemo(() => (entries.kind === "ready" ? replay(entries.entries, slug) : null), [entries, slug]);
 	const run = replayed?.model.run ?? null;
-	// An open run's PR is read again every minute; an ended one's at each change the replay saw and on Refresh.
+	// An open run's PR is read again every minute; an ended one's when the replay asks again and on Refresh
 	const minute = run && !run.terminal ? Math.floor(now / 60_000) : 0;
 	const wanted = replayed?.pr ?? null;
 	const prKey =
@@ -132,7 +115,6 @@ function LensOver({
 		lens!.pr({ at: location!, ...(wanted?.number ? { number: wanted.number } : {}) }, ctx),
 	);
 
-	// The demo plays on its own clock, through the same transitions.
 	const playing = demoModel !== null;
 	useEffect(() => {
 		if (!playing) return;
@@ -148,10 +130,9 @@ function LensOver({
 		const json = pr?.value?.kind === "found" ? pr.value.json : undefined;
 		const data = json === undefined ? null : model.ghPr({ exitCode: 0, stdout: json });
 		if (data && m.run) m = model.withPr(m, data, now);
-		if (config) m = model.withConfig(m, config);
 		for (const id of toggled) m = model.toggleFinding(m, id);
 		return m;
-	}, [demoModel, replayed, pr, config, toggled, now]);
+	}, [demoModel, replayed, pr, toggled, now]);
 
 	if (entries.kind === "loading" || feed.kind === "loading")
 		return <Text className={styles.note}>{t("loading")}</Text>;
@@ -168,19 +149,17 @@ function LensOver({
 	const toggle = (id: string) =>
 		setToggled((set) => {
 			const next = new Set(set);
-			if (next.has(id)) next.delete(id);
-			else next.add(id);
+			if (!next.delete(id)) next.add(id);
 			return next;
 		});
-	const playDemo = (variant: string) => setDemoModel(demo.start(model.EMPTY, variant, Date.now()));
+	const github = slug ? `https://github.com/${slug}` : undefined;
 
-	const repo = slug ? `https://github.com/${slug}` : undefined;
-	const live = shown.run !== null;
 	return (
 		<div className={styles.lens} data-forge-lens>
 			<Lens
-				canSend={sender !== undefined && demoModel === null}
-				issueUrl={repo && config?.tracker !== "plan" ? (n) => `${repo}/issues/${n}` : undefined}
+				canSend={sender !== undefined && !playing}
+				isSetUp={repo ? repo.hasAgents : null}
+				issueUrl={github && !repo?.hasPlan ? (n) => `${github}/issues/${n}` : undefined}
 				model={shown}
 				now={now}
 				onRefresh={refresh}
@@ -189,49 +168,43 @@ function LensOver({
 				prWhy={pr?.value?.kind === "none" ? pr.value.why : pr?.error}
 			/>
 			<ErrorLine text={send.error} />
+			<ErrorLine text={project?.error} />
 			{location === null ? <Text className={styles.note}>{t("nowhere")}</Text> : null}
 			{project?.value?.kind === "none" ? <Text className={styles.note}>{t("notRepository")}</Text> : null}
-			{shown.config ? <ProjectSettings config={shown.config} /> : null}
-			{project?.error ? <ErrorLine text={project.error} /> : null}
-			{demoModel ? (
+			{playing || shown.run === null ? (
 				<div className={styles.actions}>
-					<Button density="compact" hierarchy="tertiary" onClick={() => setDemoModel(null)}>
-						{t("demoStop")}
+					<Button
+						density="compact"
+						hierarchy="tertiary"
+						onClick={() => setDemoModel(playing ? null : demo.start(model.EMPTY, "", Date.now()))}
+					>
+						{playing ? t("demoStop") : t("demo")}
 					</Button>
 				</div>
-			) : live ? null : (
-				<div className={styles.actions}>
-					<Button density="compact" hierarchy="tertiary" onClick={() => playDemo("")}>
-						{t("demo")}
-					</Button>
-					<Button density="compact" hierarchy="tertiary" onClick={() => playDemo("stuck")}>
-						{t("demoStuck")}
-					</Button>
-				</div>
-			)}
+			) : null}
 		</div>
 	);
 }
 
-/** Text with forge's `code` spans drawn as code. */
+// Forge's `code` spans drawn as code
 function Inline({ text }: { readonly text: string }) {
-	const parts = text.split(/`([^`]+)`/);
-	return (
-		<>
-			{parts.map((part, i) =>
-				i % 2 === 1 ? (
-					// biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed text, in order.
-					<code key={i}>{part}</code>
-				) : (
-					part
-				),
-			)}
-		</>
+	return text.split(/`([^`]+)`/).map((part, i) =>
+		// biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed text, in order
+		i % 2 === 1 ? <code key={i}>{part}</code> : part,
 	);
 }
 
-/** A pipeline row's mark by its state. */
-const STEP_MARK: Record<StepState, string> = {
+function Out({ href, children }: { readonly href: string | undefined; readonly children: ReactNode }) {
+	return href ? (
+		<a className={styles.link} href={href} rel="noreferrer" target="_blank">
+			{children}
+		</a>
+	) : (
+		<span>{children}</span>
+	);
+}
+
+const STEP_MARK: Record<parse.StepState, string> = {
 	now: "●",
 	done: "✓",
 	stopped: "!",
@@ -240,7 +213,6 @@ const STEP_MARK: Record<StepState, string> = {
 	todo: "○",
 };
 
-/** The tone a state is drawn in. */
 const STATE_TONE: Record<string, string> = {
 	implementing: "active",
 	reviewing: "info",
@@ -256,41 +228,27 @@ const STATE_TONE: Record<string, string> = {
 
 const SEVERITY_TONE: Record<string, string> = { P0: "negative", P1: "warning", P2: "info" };
 
-/** The class of a tone, `''` for none. */
 const tone = (name: string | undefined): string => (name ? (styles[name] ?? "") : "");
 
 type LensProps = {
 	readonly model: Model;
 	readonly now: number;
 	readonly canSend: boolean;
+	// whether the repo has AGENTS.md; null until it is read
+	readonly isSetUp: boolean | null;
 	readonly prWhy: string | undefined;
-	/** An Issue's page, where the tracker is GitHub's. */
+	// an Issue's page, where the tracker is GitHub's
 	readonly issueUrl: ((n: number) => string) | undefined;
 	readonly onSend: (text: string) => void;
 	readonly onToggle: (id: string) => void;
 	readonly onRefresh: () => void;
 };
 
-/** What a next step sends: a forge command as typed; a shell command (`! gh pr merge …`) is the person's own to run. */
-const isCommand = (text: string): boolean => text.startsWith("/");
-
-/** A link that opens outside the page. */
-function Out({ href, children }: { readonly href: string | undefined; readonly children: ReactNode }) {
-	return href ? (
-		<a className={styles.link} href={href} rel="noreferrer" target="_blank">
-			{children}
-		</a>
-	) : (
-		<span>{children}</span>
-	);
-}
-
-/**
- * The lens, most important first: the run, where it came from and its PR; where it is now and what comes next; the
- * risk verdict and the findings still open; then the pipeline and the timeline it went through.
- */
-export function Lens({ model: m, now, canSend, prWhy, issueUrl, onSend, onToggle, onRefresh }: LensProps) {
+// The run, where it came from and its PR; where it is and what's next; the verdict and the
+// findings still open; then the flow and the timeline it went through
+export function Lens(p: LensProps) {
 	const { t } = useMessages(messages);
+	const { model: m, now } = p;
 	const run = m.run;
 	const last = model.lastState(m);
 	const next = m.next;
@@ -303,6 +261,8 @@ export function Lens({ model: m, now, canSend, prWhy, issueUrl, onSend, onToggle
 		);
 	}
 	const ended = run.terminal ? m.timeline.at(-1)?.at : undefined;
+	// a shell command (`! gh pr merge …`) is the person's own to run
+	const sendable = next?.text.startsWith("/");
 	return (
 		<>
 			<section className={styles.head}>
@@ -314,11 +274,11 @@ export function Lens({ model: m, now, canSend, prWhy, issueUrl, onSend, onToggle
 					{t("started", parse.ago(now, run.startedAt))}
 					{ended === undefined ? "" : ` · ${t("ran", parse.span(ended - run.startedAt))}`}
 				</Text>
-				<Origin issueUrl={issueUrl} run={run} />
+				<Origin issueUrl={p.issueUrl} run={run} />
 				{m.pr ? (
-					<PrLine onRefresh={onRefresh} pr={m.pr} />
-				) : prWhy ? (
-					<Text className={styles.muted}>{t("prNone", prWhy)}</Text>
+					<PrLine onRefresh={p.onRefresh} pr={m.pr} />
+				) : p.prWhy ? (
+					<Text className={styles.muted}>{t("prNone", p.prWhy)}</Text>
 				) : null}
 			</section>
 
@@ -337,11 +297,11 @@ export function Lens({ model: m, now, canSend, prWhy, issueUrl, onSend, onToggle
 					<Text className={styles.label}>{t("next")}</Text>
 					<div className={styles.next}>
 						<code className={styles.command}>{next.text.replace(/^! /, "")}</code>
-						{canSend && isCommand(next.text) ? (
+						{p.canSend && sendable ? (
 							<Button
 								density="compact"
 								hierarchy="secondary"
-								onClick={() => onSend(next.text.trim())}
+								onClick={() => p.onSend(next.text.trim())}
 								title={t("sendTitle")}
 							>
 								{t("send")}
@@ -355,9 +315,9 @@ export function Lens({ model: m, now, canSend, prWhy, issueUrl, onSend, onToggle
 
 			{m.risk ? <RiskCard pr={m.pr} result={m.result} risk={m.risk} /> : null}
 
-			{m.findings.length > 0 ? <Findings findings={m.findings} onToggle={onToggle} triage={m.triage} /> : null}
+			{m.findings.length > 0 ? <Findings findings={m.findings} onToggle={p.onToggle} triage={m.triage} /> : null}
 
-			<Pipeline model={m} />
+			<Pipeline isSetUp={p.isSetUp} model={m} />
 
 			{m.timeline.length > 1 ? (
 				<section className={styles.block}>
@@ -377,36 +337,25 @@ export function Lens({ model: m, now, canSend, prWhy, issueUrl, onSend, onToggle
 	);
 }
 
-/** Where the run came from: its Issue, plan file or description, or the PR it was started on. */
 function Origin({ run, issueUrl }: { readonly run: Run; readonly issueUrl: LensProps["issueUrl"] }) {
 	const { t } = useMessages(messages);
 	const origin = parse.originOf(run);
-	if (origin === null) return null;
-	switch (origin.kind) {
-		case "issue":
-			return (
-				<Text data-forge-origin="issue">
-					{t("from")} <Out href={issueUrl?.(origin.number)}>{t("issue", String(origin.number))}</Out>
-				</Text>
-			);
-		case "plan":
-			return (
-				<Text data-forge-origin="plan">
-					{t("from")} <code>{origin.path}</code>
-				</Text>
-			);
-		case "text":
-			return (
-				<Text className={styles.muted} data-forge-origin="text">
-					{t("from")} “{origin.text}”
-				</Text>
-			);
-		case "pr":
-			return null;
-	}
+	if (origin === null || origin.kind === "pr") return null;
+	return (
+		<Text className={origin.kind === "text" ? styles.muted : undefined} data-forge-origin={origin.kind}>
+			{t("from")}{" "}
+			{origin.kind === "issue" ? (
+				<Out href={issueUrl?.(origin.number)}>{t("issue", String(origin.number))}</Out>
+			) : origin.kind === "plan" ? (
+				<code>{origin.path}</code>
+			) : (
+				`“${origin.text}”`
+			)}
+		</Text>
+	);
 }
 
-/** The PR in two lines: its title, and the branch, CI, mergeability and review decision. */
+// Title, then branch, CI, mergeability and review decision
 function PrLine({ pr, onRefresh }: { readonly pr: Pr; readonly onRefresh: () => void }) {
 	const { t } = useMessages(messages);
 	const c = pr.checks;
@@ -436,7 +385,7 @@ function PrLine({ pr, onRefresh }: { readonly pr: Pr; readonly onRefresh: () => 
 	);
 }
 
-/** The findings still open, each to check off; those addressed folded under their count with the skill's triage. */
+// The open findings to check off; the addressed ones folded with the skill's triage
 function Findings({
 	findings,
 	triage,
@@ -449,62 +398,53 @@ function Findings({
 	const { t } = useMessages(messages);
 	const open = findings.filter((f) => !f.isDone);
 	const done = findings.filter((f) => f.isDone);
+	const rows = (list: readonly Finding[]) => (
+		<ul className={styles.findings}>
+			{list.map((f) => (
+				<li className={f.isDone ? styles.done : undefined} key={f.id}>
+					<label className={styles.finding}>
+						<input checked={f.isDone} onChange={() => onToggle(f.id)} type="checkbox" />
+						<span className={`${styles.severity} ${tone(f.isDone ? undefined : SEVERITY_TONE[f.severity])}`}>
+							{f.severity}
+						</span>
+						<span>
+							{f.file ? (
+								<>
+									<code>{f.file}</code>:{" "}
+								</>
+							) : null}
+							<Inline text={f.text} />
+						</span>
+					</label>
+				</li>
+			))}
+		</ul>
+	);
 	return (
 		<section className={styles.block}>
 			<Text className={styles.label}>{t("findings", String(open.length), String(findings.length))}</Text>
-			{open.length > 0 ? (
-				<ul className={styles.findings}>
-					{open.map((f) => (
-						<FindingRow finding={f} key={f.id} onToggle={onToggle} />
-					))}
-				</ul>
-			) : null}
+			{open.length > 0 ? rows(open) : null}
 			{done.length > 0 ? (
 				<details className={styles.fold}>
 					<summary>{t("addressed", String(done.length))}</summary>
 					{triage.map((line) => (
-						<Text className={styles.muted} key={`t-${line}`}>
+						<Text className={styles.muted} key={line}>
 							{line}
 						</Text>
 					))}
-					<ul className={styles.findings}>
-						{done.map((f) => (
-							<FindingRow finding={f} key={f.id} onToggle={onToggle} />
-						))}
-					</ul>
+					{rows(done)}
 				</details>
 			) : null}
 		</section>
 	);
 }
 
-function FindingRow({ finding: f, onToggle }: { readonly finding: Finding; readonly onToggle: (id: string) => void }) {
-	return (
-		<li className={f.isDone ? styles.done : undefined}>
-			<label className={styles.finding}>
-				<input checked={f.isDone} onChange={() => onToggle(f.id)} type="checkbox" />
-				<span className={`${styles.severity} ${tone(f.isDone ? undefined : SEVERITY_TONE[f.severity])}`}>
-					{f.severity}
-				</span>
-				<span>
-					{f.file ? <code>{f.file}</code> : null}
-					{f.file ? ": " : ""}
-					<Inline text={f.text} />
-				</span>
-			</label>
-		</li>
-	);
-}
-
-/** Where the run is in forge's flow: the step it is in, the ones it ran, composed by ship or skipped. */
-function Pipeline({ model: m }: { readonly model: Model }) {
+function Pipeline({ model: m, isSetUp }: { readonly model: Model; readonly isSetUp: boolean | null }) {
 	const { t } = useMessages(messages);
 	const run = m.run;
-	const step = parse.currentStep(run);
 	const isShip = run?.skill === "ship";
 	const issue = parse.issueOf(run);
 	const last = model.lastState(m);
-	const isSetUp = m.config ? m.config.hasAgents : null;
 	return (
 		<section className={styles.block}>
 			<Text className={styles.label}>
@@ -512,7 +452,7 @@ function Pipeline({ model: m }: { readonly model: Model }) {
 				{isShip ? <span className={styles.muted}> {t("composedNote")}</span> : null}
 			</Text>
 			<ol className={styles.pipeline}>
-				{parse.pipelineFor(step, isSetUp).map((s) => {
+				{parse.pipelineFor(parse.currentStep(run), isSetUp).map((s) => {
 					const st = parse.stepState(s, run, m.visited);
 					const bar = isShip && parse.SHIP_STEPS.includes(s) ? "┃" : " ";
 					let note = st === "skipped" ? "skipped" : st === "composed" ? "in ship" : "";
@@ -531,9 +471,9 @@ function Pipeline({ model: m }: { readonly model: Model }) {
 							data-state={st}
 							key={s}
 						>
-							<span className={styles.mark}>{STEP_MARK[st]}</span>
-							<span className={styles.bar}>{bar}</span>
-							<span className={styles.stepName}>{s}</span>
+							<span>{STEP_MARK[st]}</span>
+							<span>{bar}</span>
+							<span>{s}</span>
 							<span className={styles.muted}>{note}</span>
 						</li>
 					);
@@ -543,21 +483,18 @@ function Pipeline({ model: m }: { readonly model: Model }) {
 	);
 }
 
-/**
- * The risk verdict: low risk only when judged so on the PR's head, and where to look; the checks behind it folded, those
- * that found something first.
- */
+// Low risk only when judged so on the PR's head; where to look, and the checks behind the
+// verdict folded, those that found something first
 function RiskCard({ risk, result, pr }: { readonly risk: Risk; readonly result: string; readonly pr: Pr | null }) {
 	const { t } = useMessages(messages);
 	const isLowVerdict = parse.isLowRisk(risk.verdict);
 	const isCurrent = parse.isOnHead(risk, pr);
 	const head = pr?.headSha ?? "";
-	const isLow = isLowVerdict && isCurrent;
 	const loud = risk.bullets.filter((b) => !parse.isQuietRisk(b));
-	const quiet = risk.bullets.filter((b) => parse.isQuietRisk(b));
+	const quiet = risk.bullets.filter(parse.isQuietRisk);
 	return (
 		<section
-			className={`${styles.risk} ${isLow ? styles.riskLow : styles.riskReview}`}
+			className={`${styles.risk} ${isLowVerdict && isCurrent ? styles.riskLow : styles.riskReview}`}
 			data-forge-risk={risk.verdict}
 		>
 			<Text className={styles.title}>
@@ -578,15 +515,10 @@ function RiskCard({ risk, result, pr }: { readonly risk: Risk; readonly result: 
 			</ul>
 			{risk.bullets.length > 0 ? (
 				<details className={styles.fold}>
-					<summary>{t("why", String(loud.length), String(quiet.length))}</summary>
+					<summary>{t("why", String(loud.length), String(risk.bullets.length))}</summary>
 					<ul className={styles.bullets}>
-						{loud.map((b) => (
-							<li key={b}>
-								<Inline text={b} />
-							</li>
-						))}
-						{quiet.map((b) => (
-							<li className={styles.muted} key={b}>
+						{[...loud, ...quiet].map((b) => (
+							<li className={parse.isQuietRisk(b) ? styles.muted : undefined} key={b}>
 								<Inline text={b} />
 							</li>
 						))}
@@ -595,41 +527,5 @@ function RiskCard({ risk, result, pr }: { readonly risk: Risk; readonly result: 
 			) : null}
 			{risk.revert !== "" ? <Text className={styles.negative}>{t("revert", risk.revert)}</Text> : null}
 		</section>
-	);
-}
-
-/** The project's forge settings, folded: what a run follows, not where it is. */
-function ProjectSettings({ config }: { readonly config: Config }) {
-	const { t } = useMessages(messages);
-	return (
-		<details className={`${styles.block} ${styles.fold}`} data-forge-config>
-			<summary className={styles.label}>
-				{t("project")}
-				{config.hasAgents ? null : <span className={styles.negative}> · {t("noAgents")}</span>}
-			</summary>
-			<Text className={styles.muted}>{config.root}</Text>
-			<Text>
-				{t("tracker")}{" "}
-				<span className={styles.muted}>{config.tracker === "plan" ? t("trackerPlan") : t("trackerGitHub")}</span>
-			</Text>
-			<Text className={styles.label}>
-				{t("unattended")}
-				{config.hasSection ? null : <span className={styles.muted}> ({t("noSection")})</span>}
-			</Text>
-			{config.hasStaleHeading ? <Text className={styles.warning}>⚠ {t("staleHeading")}</Text> : null}
-			<dl className={styles.settings}>
-				{config.settings.map((s) => (
-					<div key={s.name}>
-						<dt>
-							<span className={s.isSet ? styles.title : undefined}>{s.name}</span>
-							<span className={styles.muted}> ({s.usedBy})</span>
-						</dt>
-						<dd className={s.isSet ? undefined : styles.muted}>
-							{s.isSet ? parse.settingText(s.name, s.value) : t("fallback", s.fallback)}
-						</dd>
-					</div>
-				))}
-			</dl>
-		</details>
 	);
 }

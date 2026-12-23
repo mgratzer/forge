@@ -1,7 +1,7 @@
-// The conversation's entries as the lens reads them (`useLensEntries`): the newest `MAX_ENTRIES` read once as the pane
-// opens, newest page first, then the ones after the last read, again and again while the agent works and once more as
-// its turn ends. Each entry is kept slim: the text parts, the tool calls' arguments the lens reads, a result's text cut
-// at a bound. Nothing is kept beyond the pane.
+// The conversation's entries the lens replays: the newest MAX_ENTRIES once, then the new ones
+// while the agent works and once more as its turn ends. Each is kept slim: text parts, the
+// arguments the lens reads, results cut at RESULT_MAX. One store per conversation on the page,
+// shared by the pane and the opener.
 
 import type { Context, SessionId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
@@ -11,30 +11,26 @@ import { useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useCallback, useEffect, useEffectEvent, useMemo, useSyncExternalStore } from "react";
 import { commandOf, type LensEntry } from "./lens/replay.ts";
 
-/** How far back the lens reads: a long forge run with its waits and rounds fits. */
+// A long forge run with its waits and rounds fits
 const MAX_ENTRIES = 2000;
 
-/** How often it reads new entries while the agent works. */
 const BUSY_POLL_MS = 2500;
 
-/** How often it looks while the agent is idle: another person's send starts a run it then follows. */
+// Idle, it still looks now and then: another person's send can start a run
 const IDLE_POLL_MS = 20_000;
 
-/** What a tool result's text keeps: enough for `gh pr create`'s URL and a reviewer's findings. */
+// Enough for gh pr create's URL and a reviewer's findings
 const RESULT_MAX = 64 * 1024;
 
-/** A conversation's reader: `entries` pages of Durable's entries. */
 type Reader = Access<typeof AgentConversation, "read">;
 
-/** An entry id as `entries` takes it (Durable's brand). */
 type EntryId = NonNullable<Parameters<Reader["entries"]>[0]["minEntry"]>;
 
-/** One page's worth (the method's bound). */
+// The most `entries` answers at once
 const PAGE = 100;
 
 type Part = { readonly type: string; readonly [key: string]: unknown };
 
-/** Only text parts, each cut at `max`. */
 function texts(content: unknown, max: number): string | Part[] {
 	if (typeof content === "string") return content.slice(0, max);
 	if (!Array.isArray(content)) return [];
@@ -43,7 +39,6 @@ function texts(content: unknown, max: number): string | Part[] {
 		.map((part) => ({ type: "text", text: (part.text as string).slice(0, max) }));
 }
 
-/** A tool call with only what the lens reads of it: a command, a script, a path. */
 function slimCall(part: Part): Part {
 	const args = (part.arguments ?? {}) as Record<string, unknown>;
 	const name = String(part.name ?? "");
@@ -54,7 +49,6 @@ function slimCall(part: Part): Part {
 	return { type: "toolCall", id: String(part.id ?? ""), name, arguments: kept };
 }
 
-/** An entry as the lens keeps it (see the file's head). */
 export function slim(raw: unknown): LensEntry {
 	const entry = raw as { id: number; kind: string; model?: readonly Record<string, unknown>[] };
 	const model = (entry.model ?? []).flatMap((message): unknown[] => {
@@ -91,7 +85,7 @@ export function slim(raw: unknown): LensEntry {
 	return { id: entry.id, kind: entry.kind, model };
 }
 
-/** The newest entries, up to `MAX_ENTRIES`, oldest first. */
+// The newest entries, oldest first
 async function newest(reader: Reader, ctx: Context): Promise<LensEntry[]> {
 	const pages: LensEntry[][] = [];
 	let before: number | undefined;
@@ -111,7 +105,6 @@ async function newest(reader: Reader, ctx: Context): Promise<LensEntry[]> {
 	return pages.flat().reverse();
 }
 
-/** The entries after `after`, oldest first. */
 async function since(reader: Reader, after: number, ctx: Context): Promise<LensEntry[]> {
 	const out: LensEntry[] = [];
 	let from = after + 1;
@@ -126,26 +119,23 @@ async function since(reader: Reader, after: number, ctx: Context): Promise<LensE
 	return out;
 }
 
-/** What the session's agent thing reads for the busy mark: its conversations and their runs. */
 const CONVERSATIONS = ["conversations"] as const;
 
-/** Whether `session`'s conversation `conversation` is working now. */
 export function useBusy(session: SessionId, conversation: ConversationKey): boolean {
 	const agent = useSessionAgent(session, CONVERSATIONS);
 	const rows = agent.kind === "ready" ? agent.held.data.conversations.rows : undefined;
 	return rows?.find((row) => row.conversation === conversation)?.run.kind === "busy";
 }
 
-/** The entries the lens reads: loading, failed, or the entries so far (`turns` counts the turn ends it saw). */
+// `turns` counts the turn ends seen: what re-reads the repository and the PR
 export type LensEntries =
 	| { readonly kind: "loading" }
 	| { readonly kind: "failed"; readonly error: string }
 	| { readonly kind: "ready"; readonly entries: readonly LensEntry[]; readonly turns: number };
 
-/** A conversation's entries as the page holds them once, for every part reading them (the pane and the header). */
 type Store = {
 	state: LensEntries;
-	/** The newest entry read; 0 before the first read. */
+	// the newest entry read; 0 before the first read
 	last: number;
 	reading: boolean;
 	lastRead: number;
@@ -155,10 +145,9 @@ type Store = {
 	readonly listeners: Set<() => void>;
 };
 
-/** The stores by session and conversation: one read loop however many parts show the same conversation. */
 const stores = new Map<string, Store>();
 
-/** The least time between two reads the timers ask for (each part has its own timer). */
+// Each part has its own timer: their reads come no closer than this
 const MIN_GAP_MS = 1500;
 
 function storeOf(key: string): Store {
@@ -184,7 +173,6 @@ function publish(store: Store, state: LensEntries): void {
 	for (const listener of store.listeners) listener();
 }
 
-/** Reads what is new through `reader` (`overlap`: a part's action, which gives the call its context). */
 async function readInto(
 	store: Store,
 	reader: Reader,
@@ -213,10 +201,6 @@ async function readInto(
 	});
 }
 
-/**
- * Session `session`'s conversation `conversation`'s entries through `reader`, followed (see the file's head), shared by
- * every part showing the same conversation on the page.
- */
 export function useLensEntries(
 	session: SessionId,
 	conversation: ConversationKey,
@@ -239,7 +223,7 @@ export function useLensEntries(
 	const read = useEffectEvent((forced: boolean) => {
 		if (reader !== undefined) void readInto(store, reader, action.overlap, forced);
 	});
-	// The last part to leave drops what was read: the next one reads anew.
+	// the last part to leave drops what was read
 	useEffect(() => {
 		store.users += 1;
 		return () => {
@@ -247,9 +231,9 @@ export function useLensEntries(
 			if (store.users === 0) stores.delete(key);
 		};
 	}, [store, key]);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: a reader arriving is what starts the first read.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a reader arriving starts the first read
 	useEffect(() => read(store.last === 0), [reader, store]);
-	// Busy: read every few seconds. Its end: read once more, the answer is in. Idle: look now and then.
+	// busy: read every few seconds; its end: once more, for the answer
 	useEffect(() => {
 		if (store.busy && !busy) {
 			store.turns += 1;

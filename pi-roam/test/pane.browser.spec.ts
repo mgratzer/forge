@@ -153,7 +153,7 @@ describe("the Forge pane", { skip: process.env.CHROMIUM_BIN === undefined }, () 
 			await browser.evaluate(`document.querySelector('[data-forge-step="implement"]').dataset.state`),
 			"now",
 		);
-		assert.match(text, /\.git|Unattended Shipping/);
+		assert.match(text, /From Issue #42/);
 	});
 
 	it("asks gh on the machine for the PR a guard run names", async () => {

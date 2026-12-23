@@ -29,29 +29,21 @@ Removing leaves the skills and commands it wrote: delete the `forge-*` folders i
 
 ## What it adds
 
-- **The skills.** Each time the plugin loads (a start, an apply, an update) it copies the repository's
-  `skills/forge-*` into `~/.config/pi/skills/` on the Pi's machine, where Pi Roam offers a person's skills, so they
-  follow the plugin's version. A copy carries `.installed-by-mgratzer-forge`; a skill of the same name without it is
-  yours and stays as it is. A skill the repository drops goes with the next load.
-- **The `/forge-…` commands.** A prompt template per skill in `~/.config/pi/prompts/`, so `/` in the composer lists them
-  and `/forge-ship 42` works as in Claude Code. The template keeps the command as its first line and names the skill's
-  file by its full path: `forge-setup-project` and `forge-shape` are offered to the model only when mentioned. A
-  template it writes has `installed-by: mgratzer.forge` in its frontmatter; one without is yours.
-- **The Forge pane**, a side entry of every session view, in the "+" menu of its area. It opens by itself beside the
-  transcript when a run starts, once per run, so a pane you close stays closed for that run. It shows the run
-  (`/forge-ship --guard 42`, when it started, how it ended), **Now** (the latest `[forge] <state>: <detail>`), **Next**
-  (the command that most likely comes next and why, with Send and Copy), the **Pipeline** (the step the run is in, the
-  ones it ran, composed by ship or skipped), the **Pull request** (title, branch, mergeable, review decision, CI
-  passed/failed/pending), **Review findings** as a checklist (checked off when the skill reports its triage, or by
-  hand), the **Risk** card (low risk or needs review, stale when the head moved, where to look) and a **Timeline**;
-  below, the **Project**: its AGENTS.md, the Issue tracker and the `## Unattended Shipping` settings with defaults
-  filled in. **Play demo** replays a guarded ship run to merge-ready (**Demo: stuck** ends at needs-human) without
+- **The skills.** Each time the plugin loads (start, apply, update) it copies the repository's `skills/forge-*` into
+  `~/.config/pi/skills/`, where Pi Roam offers your skills, so they follow the plugin's version. A copy carries
+  `.installed-by-mgratzer-forge`; a skill of the same name without it is yours and stays as it is.
+- **The `/forge-…` commands.** A prompt template per skill in `~/.config/pi/prompts/`, so `/forge-ship 42` works as in
+  Claude Code. Each keeps the command as its first line and names the skill's file by full path, since
+  `forge-setup-project` and `forge-shape` are offered to the model only when mentioned. Templates it writes say
+  `installed-by: mgratzer.forge`; others are yours.
+- **The Forge pane**, in the "+" menu of a session's area. It opens by itself when a run starts, once per run. It
+  shows the run, where it came from (the Issue, plan file or description) and its PR; where it is now and what to run
+  next (with Send); the risk verdict and where to look; the findings still open; the pipeline and a timeline. A guard
+  or land run on the same PR continues the run before. With no run, **Play demo** replays a guarded ship run without
   touching GitHub.
-- **The header item**, where a session shows its own header: the run's one-line status (Claude Code's status line); a
-  press opens the pane.
 
-Not carried over from Claude Code: the prompt suggestion (the pane's Send stands for it), notifications and the
-one-time AGENTS.md toast.
+Not carried over from Claude Code: the status line, the prompt suggestion (Send stands for it), notifications, the
+one-time AGENTS.md toast and `/forge config`.
 
 ## How it reads a run
 

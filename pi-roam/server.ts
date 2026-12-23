@@ -1,8 +1,6 @@
-// `ForgeLens { session }` on the server: the lens's reads on the machine a session's conversation works on. Each call
-// checks what the caller reaches on that machine at the session now (`placeReachNow`): only Use (a person) or Work
-// (the agents) runs a program there, since `gh` acts with the machine owner's GitHub sign-in. Then it reaches the
-// machine, places the folder, finds the repository's root with git and answers what it reads: AGENTS.md, the tracker,
-// the remote, or `gh pr view`. Nothing is stored.
+// The lens's reads on the machine a session works on: the repository's root, remote and
+// AGENTS.md, and `gh pr view`. Only a caller who may use the machine runs them, since `gh`
+// acts with the machine owner's GitHub sign-in. Loading the facet also installs the skills.
 
 import {
 	type Admission,
@@ -31,41 +29,26 @@ import { placeReachNow } from "@earendil-works/pi-roam/v1/server/files";
 import { ForgeLens, type Project, type PrRead } from "./contract.ts";
 import { homeTargets, installSkills, repositorySkills } from "./skills-install.ts";
 
-/** The PR fields the lens reads (`model.ts`'s `GhPr`). */
+// The fields model.ts's GhPr reads
 const PR_FIELDS = "number,url,title,headRefName,headRefOid,state,mergeable,reviewDecision,statusCheckRollup,body";
 
-/** How long one command may run. */
 const TIMEOUT_MS = 20_000;
-
-/** What a command's stdout keeps: a PR's JSON with a long body and many checks fits. */
 const STDOUT_MAX = 1024 * 1024;
 
-/** What AGENTS.md keeps. */
-const AGENTS_MAX = 256 * 1024;
-
-/** Where `gh` is looked for when the machine's PATH has none: Homebrew on Apple silicon and Intel, and Linux's. */
-const GH_PATHS = ["gh", "/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh"];
-
-/** Nothing waits on a person; no pager, no colors, no update notices. */
+// Nothing waits on a person: no prompts, pagers or update notices
 const ENV: Record<string, string> = {
 	GIT_TERMINAL_PROMPT: "0",
 	GIT_OPTIONAL_LOCKS: "0",
 	GH_PROMPT_DISABLED: "1",
 	GH_NO_UPDATE_NOTIFIER: "1",
 	NO_COLOR: "1",
-	PAGER: "cat",
 	GH_PAGER: "cat",
 };
 
-type Ran =
-	| { readonly ok: true; readonly exitCode: number; readonly stdout: string; readonly stderr: string }
-	| {
-			readonly ok: false;
-			readonly why: string;
-	  };
+type Ran = { ok: true; exitCode: number; stdout: string; stderr: string } | { ok: false; why: string };
 
-/** Runs `argv` in `cwd` without a shell, its stdout kept to a bound. */
-async function run(env: ExecutionEnv, argv: readonly string[], cwd: string, context: Context): Promise<Ran> {
+// Runs argv without a shell, stdout cut at STDOUT_MAX
+async function run(env: ExecutionEnv, argv: string[], cwd: string, context: Context): Promise<Ran> {
 	const cancel = withCancel(context);
 	let stdout = "";
 	let stderr = "";
@@ -77,7 +60,7 @@ async function run(env: ExecutionEnv, argv: readonly string[], cwd: string, cont
 			env: ENV,
 			onOutput: (text, _context, info) => {
 				if (info.stream === "stderr") {
-					if (stderr.length < 4096) stderr += text;
+					stderr = (stderr + text).slice(0, 4096);
 					return;
 				}
 				stdout += text;
@@ -87,24 +70,10 @@ async function run(env: ExecutionEnv, argv: readonly string[], cwd: string, cont
 		cancel.context,
 	);
 	if (!result.ok) return { ok: false, why: result.error.message };
-	return { ok: true, exitCode: result.value.exitCode, stdout, stderr: stderr.slice(0, 4096) };
+	return { ok: true, exitCode: result.value.exitCode, stdout, stderr };
 }
 
-/** The repository holding `folder`: git's top level, else none. */
-async function rootOf(env: ExecutionEnv, folder: string, context: Context): Promise<string | undefined> {
-	const ran = await run(env, ["git", "rev-parse", "--show-toplevel"], folder, context);
-	if (!ran.ok || ran.exitCode !== 0) return undefined;
-	return ran.stdout.trim() || undefined;
-}
-
-/** A file's text, cut at `max`, or none when it can't be read. */
-async function textAt(env: ExecutionEnv, path: string | undefined, max: number, context: Context) {
-	if (path === undefined) return undefined;
-	const text = await env.readTextFile(path, context);
-	return text.ok ? text.value.slice(0, max) : undefined;
-}
-
-/** What the caller reaches in the session's machine: its env and the folder placed, refused without Use or Work. */
+// The session's machine and the folder placed on it; refused without Use (a person) or Work (the agents)
 async function reached(
 	things: Reference<typeof Things>,
 	keep: MachineKeep,
@@ -112,7 +81,7 @@ async function reached(
 	caller: Caller,
 	at: LocationInput,
 	context: Ctx,
-): Promise<{ readonly env: ExecutionEnv; readonly folder: string }> {
+): Promise<{ env: ExecutionEnv; folder: string }> {
 	const machine: MachineId = at.machine;
 	const reach = await placeReachNow(things, { workspace: session, machine }, caller, context);
 	if (reach.kind === "none") throw forbidden(reach.denial.text, { message: reach.denial.message });
@@ -124,7 +93,12 @@ async function reached(
 	return { env: host.env, folder: placed.value };
 }
 
-/** Serves `ForgeLens` on `host`: for a person or an agent present in the session. */
+async function exists(env: ExecutionEnv, path: string | undefined, context: Context): Promise<boolean> {
+	if (path === undefined) return false;
+	const found = await env.exists(path, context);
+	return found.ok && found.value;
+}
+
 function serveLens(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(
 		ForgeLens,
@@ -135,32 +109,32 @@ function serveLens(host: FacetHost<PiRoamPrincipal>): void {
 			return {
 				project: async ({ at }, ctx): Promise<Project> => {
 					const { env, folder } = await reached(things, keep.value, session, caller, at, ctx);
-					const root = await rootOf(env, folder, ctx);
-					if (root === undefined) return { kind: "none" };
-					const agents = await textAt(env, appendedPath(root, "AGENTS.md"), AGENTS_MAX, ctx);
-					const plan = await env.exists(appendedPath(root, "plan/INDEX.md") ?? "", ctx);
+					const top = await run(env, ["git", "rev-parse", "--show-toplevel"], folder, ctx);
+					const root = top.ok && top.exitCode === 0 ? top.stdout.trim() : "";
+					if (!root) return { kind: "none" };
 					const remote = await run(env, ["git", "remote", "get-url", "origin"], root, ctx);
 					return {
 						kind: "repository",
 						root,
-						...(agents === undefined ? {} : { agents }),
-						hasPlan: plan.ok && plan.value,
+						hasAgents: await exists(env, appendedPath(root, "AGENTS.md"), ctx),
+						hasPlan: await exists(env, appendedPath(root, "plan/INDEX.md"), ctx),
 						remote: remote.ok && remote.exitCode === 0 ? remote.stdout.trim() : "",
 					};
 				},
 				pr: async ({ at, number }, ctx): Promise<PrRead> => {
 					const { env, folder } = await reached(things, keep.value, session, caller, at, ctx);
-					const args = ["pr", "view", ...(number === undefined ? [] : [String(number)]), "--json", PR_FIELDS];
-					let why = "gh is not installed on this machine";
-					for (const gh of GH_PATHS) {
-						const ran = await run(env, [gh, ...args], folder, ctx);
-						// Not found there: the next place. Any answer of gh's own is the answer.
-						if (!ran.ok) continue;
-						if (ran.exitCode === 0) return { kind: "found", json: ran.stdout };
-						why = ran.stderr.trim().split("\n")[0] || `gh exited ${ran.exitCode}`;
-						break;
-					}
-					return { kind: "none", why };
+					const argv = [
+						"gh",
+						"pr",
+						"view",
+						...(number === undefined ? [] : [String(number)]),
+						"--json",
+						PR_FIELDS,
+					];
+					const ran = await run(env, argv, folder, ctx);
+					if (!ran.ok) return { kind: "none", why: `gh could not run: ${ran.why}` };
+					if (ran.exitCode === 0) return { kind: "found", json: ran.stdout };
+					return { kind: "none", why: ran.stderr.trim().split("\n")[0] || `gh exited ${ran.exitCode}` };
 				},
 			};
 		},
@@ -168,13 +142,11 @@ function serveLens(host: FacetHost<PiRoamPrincipal>): void {
 	);
 }
 
-/** The denial of a caller not present in the session. */
 const NOT_HERE: Admission<never> = deny("forge: not present in this session");
-
-/** A present caller's admission: one value, so an unchanged one re-admits nobody. */
+// One value, so an unchanged admission re-admits nobody
 const PRESENT: Admission<Record<string, never>> = allow({});
 
-/** The admission of a person or an agent present in session `session` (a row of its own in the answers, live). */
+// A person or an agent present in the session
 function admitPresent(
 	{ session }: { readonly session: SessionId },
 	principal: PiRoamPrincipal,
@@ -186,11 +158,10 @@ function admitPresent(
 
 export default defineFacet((host) => {
 	serveLens(host);
-	// The skills and their commands, from the repository this plugin came with (`skills-install.ts`); a failure leaves
-	// the lens working without them.
+	// A failure leaves the lens working without the skills
 	void installSkills(repositorySkills(), homeTargets()).then(
 		(done) => {
-			if (done.kept.length > 0) console.warn(`forge: kept the person's own skills: ${done.kept.join(", ")}`);
+			if (done.kept.length > 0) console.warn(`forge: kept your own skills: ${done.kept.join(", ")}`);
 		},
 		(error: unknown) => console.warn(`forge: the skills could not be installed: ${String(error)}`),
 	);

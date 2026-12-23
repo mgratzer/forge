@@ -14,7 +14,8 @@ let targets: Targets;
 
 async function skill(name: string, body = "body"): Promise<void> {
 	await mkdir(join(source, name, "_shared"), { recursive: true });
-	await writeFile(join(source, name, "SKILL.md"), `---\nname: ${name}\ndescription: d\n---\n${body}\n`);
+	const description = '"End-to-end implementation and self-review: implements from an Issue. Asks the user."';
+	await writeFile(join(source, name, "SKILL.md"), `---\nname: ${name}\ndescription: ${description}\n---\n${body}\n`);
 	await writeFile(join(source, name, "_shared", "rubric.md"), "rubric\n");
 }
 
@@ -39,7 +40,9 @@ describe("installSkills", () => {
 		assert.equal(await readFile(join(targets.skills, "forge-ship", "_shared", "rubric.md"), "utf8"), "rubric\n");
 		assert.equal(await readFile(join(targets.skills, "forge-ship", INSTALLED_BY), "utf8"), "mgratzer.forge\n");
 		const template = await readFile(join(targets.prompts, "forge-ship.md"), "utf8");
-		assert.match(template, /^---\ndescription: "forge: Implement and review/);
+		// the description's first clause, from the skill's own frontmatter
+		assert.match(template, /^---\ndescription: "forge: End-to-end implementation and self-review"\n/);
+		assert.match(template, /\nargument-hint: "<issue \| plan file \| description> \[--guard\] \[-- context\]"\n/);
 		assert.match(template, /\n---\n\/forge-ship \$ARGUMENTS\n/);
 		assert.ok(template.includes(join(targets.skills, "forge-ship", "SKILL.md")));
 	});
