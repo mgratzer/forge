@@ -32,7 +32,8 @@ import { homeTargets, installSkills, repositorySkills } from "./skills-install.t
 // The fields model.ts's GhPr reads
 const PR_FIELDS = "number,url,title,headRefName,headRefOid,state,mergeable,reviewDecision,statusCheckRollup,body";
 
-const TIMEOUT_MS = 20_000;
+// exec takes seconds
+const TIMEOUT_SECONDS = 20;
 const STDOUT_MAX = 1024 * 1024;
 
 // Nothing waits on a person: no prompts, pagers or update notices
@@ -56,7 +57,7 @@ async function run(env: ExecutionEnv, argv: string[], cwd: string, context: Cont
 		argv,
 		{
 			cwd,
-			timeout: TIMEOUT_MS,
+			timeout: TIMEOUT_SECONDS,
 			env: ENV,
 			onOutput: (text, _context, info) => {
 				if (info.stream === "stderr") {
