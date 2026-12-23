@@ -1,0 +1,8 @@
+{
+	"name": "forge",
+	"private": true,
+	"description": "forge: agent skills for structured development. This file only tells Pi Roam where its plugin is.",
+	"chord": {
+		"plugins": ["pi-roam"]
+	}
+}

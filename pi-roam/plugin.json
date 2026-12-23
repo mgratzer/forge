@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mgratzer.forge",
+	"version": "0.1.0",
+	"title": "Forge",
+	"description": "The forge lens for Pi Roam: a session pane that follows a forge skill run (forge-ship, forge-guard, forge-land, …) from the text the skills already print: the pipeline step, the latest status, the PR's CI and review state, review findings, the risk verdict and what to run next.",
+	"icon": "build",
+	"requires": ["pi.environments", "pi.files", "pi.sessions", "pi.transcript"]
+}

@@ -26,6 +26,9 @@ problems=$(
 	command -v shellcheck >/dev/null && shellcheck -S warning skills/_shared/scripts/*.sh scripts/test-pr-state.sh
 	bash scripts/test-pr-state.sh
 
+	# The Pi Roam plugin's lens modules are copies of lens/hooks/
+	scripts/sync-lens.sh --check
+
 	# Each format the lens parses still parses from the file that defines it (needs Node 22.6+)
 	node --experimental-strip-types --no-warnings scripts/check-lens-contract.ts 2>&1
 

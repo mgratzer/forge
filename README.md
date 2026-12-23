@@ -35,6 +35,11 @@ Install forge one way per machine:
 ```
 
 ```bash
+# Pi Roam: the skills, their /forge-… commands and the lens
+pi-roam plugin install git:github.com/mgratzer/forge
+```
+
+```bash
 # any other agent that reads Agent Skills
 npx skills add mgratzer/forge
 ```
@@ -84,13 +89,13 @@ Every skill takes optional trailing guidance: `/forge-ship 42 -- keep the diff m
 
 ## The Lens
 
-The Claude Code plugin adds the lens: a pane beside the session that follows a forge run, with its current state, the command that most likely comes next, the PR's CI and review state, review findings, and the risk verdict. `/forge` says where a run is and what to do next. The lens only reads what the skills already print, so the skills work the same without it. See [Lens](docs/lens.md).
+The Claude Code plugin and the Pi Roam plugin add the lens: a pane beside the session that follows a forge run, with its current state, the command that most likely comes next, the PR's CI and review state, review findings, and the risk verdict. On Claude Code, `/forge` says where a run is and what to do next; on Pi Roam the pane opens by itself when a run starts. The lens only reads what the skills already print, so the skills work the same without it. See [Lens](docs/lens.md).
 
 ## Install Details
 
 **Claude Code plugin.** `/plugin install forge --marketplace mgratzer/forge` brings the skills and the lens. The plugin tracks commits on `main`: update with `claude plugin update forge@forge`, or turn on auto-update for the marketplace under `/plugin`.
 
-**Pi Roam.** Install the skills with npx (below), then the [forge plugin for Pi Roam](https://github.com/mgratzer/pi-forge) for the lens: a Forge pane in each session's "+" menu. Its `scripts/install-commands.sh` writes a prompt template per skill, so `/forge-ship 42` works in Pi Roam's composer too.
+**Pi Roam plugin.** `pi-roam plugin install git:github.com/mgratzer/forge` (or **Add plugin** on the Plugins page with this repository's URL) brings the skills, their `/forge-…` commands and the lens. Each time it loads it copies the skills into `~/.config/pi/skills/` and writes a prompt template per skill into `~/.config/pi/prompts/`, so updates come with `pi-roam plugin update git:github.com/mgratzer/forge`. It never overwrites a skill or template of yours with the same name. See [pi-roam/](pi-roam/README.md).
 
 **npx skills.** `npx skills add mgratzer/forge` detects your agents and installs the skills to each of them ([skills.sh](https://skills.sh)).
 
