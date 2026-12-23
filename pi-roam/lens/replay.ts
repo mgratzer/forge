@@ -3,9 +3,9 @@
 // writes into its bash command, a reviewer's report, the final answer), so the pane replays its entries through the
 // same pure transitions (`model.ts`) whenever new ones arrive. Pure: entries in, a model out.
 
-import * as model from "./model.ts";
-import * as parse from "./parse.ts";
-import type { Model } from "./types.ts";
+import * as model from "../../lens/hooks/model.ts";
+import * as parse from "../../lens/hooks/parse.ts";
+import type { Model } from "../../lens/types/index.d.ts";
 
 /** A text part, the one content part the lens reads. */
 type TextPart = { readonly type: "text"; readonly text: string };

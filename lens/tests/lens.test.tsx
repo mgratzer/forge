@@ -1,8 +1,8 @@
 import type { On } from "claude-code";
 import { expect, mock, test } from "claude-code/testing";
 
-import * as model from "../hooks/model";
-import * as parse from "../hooks/parse";
+import * as model from "../hooks/model.ts";
+import * as parse from "../hooks/parse.ts";
 
 const pane = (requestId: string) =>
 	({

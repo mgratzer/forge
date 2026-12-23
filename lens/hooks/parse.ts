@@ -1,6 +1,6 @@
 // Pure readers of forge's text contracts: the status line, reviewer findings,
 // the ## Risk section and the Unattended Shipping config.
-import type { Checks, Finding, Next, Pr, Risk, Run, Setting } from "../types";
+import type { Checks, Finding, Next, Pr, Risk, Run, Setting } from "../types/index.d.ts";
 
 export const PIPELINE: readonly string[] = [
 	"setup-project",

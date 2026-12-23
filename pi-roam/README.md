@@ -57,9 +57,9 @@ one-time AGENTS.md toast.
 
 Claude Code's lens follows hooks; on Pi Roam the transcript is the record of the same events, so the pane reads the
 conversation's entries (the newest 2000 as it opens, then the new ones every few seconds while the agent works) and
-replays them (`lens/replay.ts`) through the Claude Code lens's own pure modules: `lens/parse.ts`, `lens/model.ts`,
-`lens/demo.ts` and `lens/types.ts` are copies of `../lens/hooks/` that `scripts/sync-lens.sh` writes and
-`scripts/check-skills.sh` checks.
+replays them (`lens/replay.ts`) through the Claude Code lens's own pure modules, imported from the repository's
+`lens/hooks/` (`parse.ts`, `model.ts`, `demo.ts`) and `lens/types/index.d.ts`: Pi Roam's build inlines a file of the
+same repository, so one change reaches both lenses.
 
 | Claude Code event | Pi Roam entry |
 | --- | --- |

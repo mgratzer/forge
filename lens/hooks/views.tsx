@@ -1,6 +1,6 @@
 import type { EngineInterface } from "claude-code";
 
-import type { Config, Finding, Next, Pr, Risk, Run, Stage } from "../types";
+import type { Config, Finding, Next, Pr, Risk, Run, Stage } from "../types/index.d.ts";
 import {
 	currentStep,
 	DEFAULT_ROUNDS,
@@ -13,7 +13,7 @@ import {
 	type StepState,
 	stepState,
 	TERMINAL,
-} from "./parse";
+} from "./parse.ts";
 
 type Ui = ReturnType<EngineInterface["ui"]["resolve"]>;
 

@@ -1,11 +1,11 @@
 import type { Register } from "claude-code";
 import { atom, read, update } from "claude-code";
-import type { Model } from "../types";
+import type { Model } from "../types/index.d.ts";
 
-import * as demo from "./demo";
-import * as model from "./model";
-import * as parse from "./parse";
-import { ConfigView, Lens, MAP } from "./views";
+import * as demo from "./demo.ts";
+import * as model from "./model.ts";
+import * as parse from "./parse.ts";
+import { ConfigView, Lens, MAP } from "./views.tsx";
 
 const state = atom({ plugin: "forge", key: "model" } as const, model.EMPTY);
 const nudged = atom({ plugin: "forge", key: "nudged" } as const, []);

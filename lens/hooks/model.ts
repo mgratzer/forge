@@ -1,7 +1,7 @@
 // Pure transitions of the forge lens's one model. Hooks apply them with
 // `update($, model, m => …)`; the effect loop in register.tsx does the rest.
-import type { Config, Finding, Model, Pr, Run, Stage } from "../types";
-import * as parse from "./parse";
+import type { Config, Finding, Model, Pr, Run, Stage } from "../types/index.d.ts";
+import * as parse from "./parse.ts";
 
 export const PANES = {
 	lens: { id: "forge-lens", title: "forge" },

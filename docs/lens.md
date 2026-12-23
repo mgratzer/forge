@@ -30,7 +30,7 @@ The lens has no channel into the skills: it parses what they write. These format
 | `## Unattended Shipping` settings | `skills/_shared/unattended-config.md` | `unattended` |
 | `round <n>/<max>` at the start of an `addressing` status detail | `skills/forge-guard/SKILL.md` | `round` |
 
-Changing one of these formats means updating `lens/hooks/parse.ts` and `lens/tests/` in the same PR, and running `scripts/sync-lens.sh` for the Pi Roam plugin's copy (`pi-roam/`, whose pane replays a transcript through the same modules). `scripts/check-lens-contract.ts`, run by `scripts/check-skills.sh`, parses each format from the file named here and fails when they diverge; `claude plugin test` has no file access, so this can't be a lens test.
+Changing one of these formats means updating `lens/hooks/parse.ts` and `lens/tests/` in the same PR: the Pi Roam plugin (`pi-roam/`) imports the same modules and replays a transcript through them, so `pi-roam`'s tests run too. `scripts/check-lens-contract.ts`, run by `scripts/check-skills.sh`, parses each format from the file named here and fails when they diverge; `claude plugin test` has no file access, so this can't be a lens test.
 
 A run starts from the typed `/forge-…` command or the Skill tool call, which carry its arguments. A forge-ship run moves into a later composed step when it reads that step's `SKILL.md` alone (with Read or `cat`), or into any composed step when it starts one with the Skill tool.
 

@@ -14,10 +14,10 @@ import {
 	useSessionSide,
 } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useEffectEvent, useMemo } from "react";
+import * as model from "../lens/hooks/model.ts";
+import type { Model } from "../lens/types/index.d.ts";
 import { LensPane } from "./contract.web.ts";
-import * as model from "./lens/model.ts";
 import { replay } from "./lens/replay.ts";
-import type { Model } from "./lens/types.ts";
 import styles from "./lens.module.css";
 import { useBusy, useLensEntries } from "./transcript.ts";
 

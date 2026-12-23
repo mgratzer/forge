@@ -11,7 +11,7 @@ claude plugin validate . && claude plugin test .   # plugin manifests and lens t
 (cd pi-roam && npm ci --ignore-scripts && npm run check && npm test)   # the Pi Roam plugin (Node 26.15.1+)
 ```
 
-Shared modules are edited only in `skills/_shared/`. `scripts/sync-shared.sh` copies into each skill the ones it refers to, and `scripts/check-skills.sh` fails when a copy drifts. The same holds for the lens's pure modules: edit `lens/hooks/parse.ts`, `model.ts`, `demo.ts` and `lens/types/index.d.ts`, then run `scripts/sync-lens.sh`, which copies them into `pi-roam/lens/`.
+Shared modules are edited only in `skills/_shared/`. `scripts/sync-shared.sh` copies into each skill the ones it refers to, and `scripts/check-skills.sh` fails when a copy drifts. Both plugins run the lens's pure modules (`lens/hooks/parse.ts`, `model.ts`, `demo.ts`, `lens/types/index.d.ts`): `pi-roam/` imports them, so their imports carry the `.ts` extension, they import nothing from Claude Code, and a change to them passes both plugins' checks.
 
 ## Documentation
 

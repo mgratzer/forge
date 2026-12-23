@@ -10,13 +10,13 @@ import { ErrorLine, useAction, useHeld, useMessages } from "@earendil-works/pi-r
 import { useConversationLocation } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import * as demo from "../lens/hooks/demo.ts";
+import * as model from "../lens/hooks/model.ts";
+import type { StepState } from "../lens/hooks/parse.ts";
+import * as parse from "../lens/hooks/parse.ts";
+import type { Config, Finding, Model, Pr, Risk } from "../lens/types/index.d.ts";
 import { ForgeLens, type Project } from "./contract.ts";
-import * as demo from "./lens/demo.ts";
-import * as model from "./lens/model.ts";
-import type { StepState } from "./lens/parse.ts";
-import * as parse from "./lens/parse.ts";
 import { replay } from "./lens/replay.ts";
-import type { Config, Finding, Model, Pr, Risk } from "./lens/types.ts";
 import styles from "./lens.module.css";
 import { messages } from "./messages.ts";
 import { useBusy, useLensEntries } from "./transcript.ts";

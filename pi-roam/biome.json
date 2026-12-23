@@ -1,7 +1,4 @@
 {
 	"root": true,
-	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
-	"files": {
-		"includes": ["**", "!lens/parse.ts", "!lens/model.ts", "!lens/demo.ts", "!lens/types.ts"]
-	}
+	"extends": ["@earendil-works/pi-roam/biome.plugin.json"]
 }
