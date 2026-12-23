@@ -59,6 +59,9 @@ describe("the Forge pane", { skip: process.env.CHROMIUM_BIN === undefined }, () 
 	let folder: FolderPath;
 	let home: WorkspaceId;
 	let session: SessionId;
+	/** A session without a run: where the pane offers the demo. */
+	let quiet: SessionId;
+	let pi: string;
 	let copy: string;
 
 	before(async () => {
@@ -104,6 +107,17 @@ describe("the Forge pane", { skip: process.env.CHROMIUM_BIN === undefined }, () 
 			);
 			return sessionOf(made.workspace);
 		}, context);
+		quiet = await t.host.root(async (ctx) => {
+			const things = await ctx.get(Things, {});
+			const made = await makeWorkspace(
+				things,
+				SessionWorkspace,
+				{ workspace: home, name: "Quiet", input: { model }, by },
+				ctx,
+			);
+			return sessionOf(made.workspace);
+		}, context);
+		pi = await t.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
 		// The owner types the command, as from the composer.
 		await (await t.client(page.as, context)).root(async (ctx) => {
 			const listed = await ctx.get(ThingsList, { workspace: session, kind: AgentKind.name, from: "" });
@@ -125,7 +139,6 @@ describe("the Forge pane", { skip: process.env.CHROMIUM_BIN === undefined }, () 
 	});
 
 	it("follows the run the transcript holds", async () => {
-		const pi = await page.server.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
 		// The session alone: the run opens the pane by itself.
 		await page.open(`/w/${pi}/${home}/${session}?app=pi.coding.app`);
 		const { browser } = page;
@@ -171,8 +184,12 @@ describe("the Forge pane", { skip: process.env.CHROMIUM_BIN === undefined }, () 
 		assert.match(await readFile(join(home, "prompts", "forge-ship.md"), "utf8"), /\/forge-ship \$ARGUMENTS/);
 	});
 
-	it("plays the demo to merge-ready", async () => {
+	it("plays the demo to merge-ready where no run is", async () => {
+		await page.open(`/w/${pi}/${home}/${quiet}/-/~side/mgratzer.forge.lens?app=pi.coding.app`);
 		const { browser } = page;
+		await browser.wait(
+			`[...document.querySelectorAll("[data-forge-lens] button")].some((b) => b.textContent === "Play demo")`,
+		);
 		await browser.evaluate(
 			`[...document.querySelectorAll("[data-forge-lens] button")].find((b) => b.textContent === "Play demo").click()`,
 		);

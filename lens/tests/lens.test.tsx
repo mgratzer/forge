@@ -362,3 +362,21 @@ test("times: a stage counts from its run's start, a span keeps its minutes past 
 	expect(parse.intoRun(start, start + 65 * 60_000)).toBe("+1h05");
 	expect(parse.ago(start + 2 * 3_600_000, start)).toBe("2h00");
 });
+
+test("overview: where a run came from, the risk lines worth a look, a setting as a sentence", () => {
+	const run = (skill: string, args: string) => model.startRun(model.EMPTY, skill, args, 0).run;
+	expect(parse.originOf(run("ship", "--guard 42"))).toEqual({ kind: "issue", number: 42 });
+	expect(parse.originOf(run("implement", "https://github.com/a/b/issues/7"))).toEqual({ kind: "issue", number: 7 });
+	expect(parse.originOf(run("ship", "plan/limits.md -- keep it small"))).toEqual({
+		kind: "plan",
+		path: "plan/limits.md",
+	});
+	expect(parse.originOf(run("ship", "--guard add a rate limit"))).toEqual({ kind: "text", text: "add a rate limit" });
+	expect(parse.originOf(run("land", "88"))).toEqual({ kind: "pr", number: 88 });
+	expect(parse.originOf(run("guard", ""))).toBe(null);
+	expect(parse.isQuietRisk("Size: 118 counted lines → ok")).toBe(true);
+	expect(parse.isQuietRisk("Deployment: none")).toBe(true);
+	expect(parse.isQuietRisk("Size: 412 counted lines → over 400")).toBe(false);
+	expect(parse.settingText("Auto-merge", "low-risk")).toContain("land merges");
+	expect(parse.settingText("Max guard rounds", "3")).toBe("3");
+});

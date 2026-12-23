@@ -248,3 +248,21 @@
 	text-align: end;
 	font-variant-numeric: tabular-nums;
 }
+
+/* The PR under the run's head: its title, then one line of branch, CI, mergeability and review. */
+.pr {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+}
+
+/* What is folded away: addressed findings, checks with nothing to see, the project's settings. */
+.fold > summary {
+	cursor: pointer;
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.875rem;
+}
+
+.fold[open] > summary {
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+}
