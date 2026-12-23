@@ -152,6 +152,21 @@ for (const path of markdown) {
 		});
 }
 
+// --- Workflows --------------------------------------------------------------------------
+
+// A plain YAML scalar that holds ": " makes the whole file unreadable: GitHub then runs none
+// of its jobs, and a PR shows no failing check. Write such a `run:` as a block scalar (`run: |`).
+for (const path of execFileSync("git", ["ls-files", ".github/workflows"], { cwd: root, encoding: "utf8" })
+	.split("\n")
+	.filter(Boolean)) {
+	read(path)
+		.split("\n")
+		.forEach((line, i) => {
+			if (/^\s*(- )?run: (?![|>'"]).*: /.test(line))
+				problem(path, `line ${i + 1}: a plain \`run:\` holds ": ", which GitHub cannot parse; use a block scalar`);
+		});
+}
+
 // --- Facts docs repeat ------------------------------------------------------------------
 
 const agents = read("AGENTS.md");
