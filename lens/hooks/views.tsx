@@ -1,19 +1,25 @@
 import type { EngineInterface } from "claude-code";
 
-import type { Config, Finding, Next, Pr, Risk, Run, Stage } from "../types";
+import type { Config, Finding, Next, Pr, Risk, Run, Stage } from "../types/index.d.ts";
 import {
+	ago,
 	currentStep,
 	DEFAULT_ROUNDS,
+	intoRun,
 	isLowRisk,
 	isOnHead,
+	isQuietRisk,
 	issueOf,
+	originOf,
 	pipelineFor,
 	runLabel,
 	SHIP_STEPS,
 	type StepState,
+	settingText,
+	span,
 	stepState,
 	TERMINAL,
-} from "./parse";
+} from "./parse.ts";
 
 type Ui = ReturnType<EngineInterface["ui"]["resolve"]>;
 
@@ -42,11 +48,6 @@ const STATE_COLOR: Record<string, string> = {
 
 const SEVERITY_COLOR: Record<string, string> = { P0: "error", P1: "warning", P2: "suggestion" };
 
-function ago(now: number, at: number): string {
-	const s = Math.max(0, Math.round((now - at) / 1000));
-	return s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`;
-}
-
 type LensProps = {
 	ui: Ui;
 	now: number;
@@ -74,26 +75,66 @@ export function Lens(p: LensProps) {
 	const issue = issueOf(p.run);
 	const last = p.last;
 	const open = p.findings.filter((f) => !f.isDone);
+	const addressed = p.findings.length - open.length;
+	const origin = originOf(p.run);
+	const ended = p.run?.terminal ? p.timeline.at(-1)?.at : undefined;
 
+	if (!p.run) {
+		return (
+			<Box flexDirection="column">
+				<Text bold>No forge run yet</Text>
+				<Text dimColor>Start one with /forge-… or try /forge demo</Text>
+			</Box>
+		);
+	}
+	const run = p.run;
+
+	// The run, where it came from and its PR; where it is and what's next; the verdict and
+	// the findings still open; then the flow and the timeline it went through
 	return (
 		<Box flexDirection="column" gap={1}>
-			{p.run ? (
-				<Box flexDirection="column">
-					<Text bold>
-						{runLabel(p.run.skill, p.run.args)}
-						{p.run.isDemo ? "  (demo)" : ""}
+			<Box flexDirection="column">
+				<Text bold>
+					{runLabel(run.skill, run.args)}
+					{run.isDemo ? "  (demo)" : ""}
+				</Text>
+				<Text dimColor>
+					started {ago(p.now, run.startedAt)} ago
+					{ended !== undefined ? ` · ran ${span(ended - run.startedAt)}` : ""}
+				</Text>
+				{origin && origin.kind !== "pr" && (
+					<Text wrap="truncate">
+						<Text dimColor>from </Text>
+						{origin.kind === "issue"
+							? `Issue #${origin.number}`
+							: origin.kind === "plan"
+								? origin.path
+								: `“${origin.text}”`}
 					</Text>
-					<Text dimColor>
-						started {ago(p.now, p.run.startedAt)} ago
-						{p.run.terminal ? `, ended ${p.run.terminal}` : ""}
-					</Text>
-				</Box>
-			) : (
-				<Box flexDirection="column">
-					<Text bold>No forge run yet</Text>
-					<Text dimColor>Start one with /forge-… or try /forge demo</Text>
-				</Box>
-			)}
+				)}
+				{p.pr && (
+					<Box flexDirection="column">
+						<Box flexDirection="row" justifyContent="space-between">
+							{p.pr.isDemo ? (
+								<Text bold>
+									#{p.pr.number} {p.pr.title}
+								</Text>
+							) : (
+								<Link href={p.pr.url} label={`#${p.pr.number} ${p.pr.title}`} />
+							)}
+							{!p.pr.isDemo && <Button key="refresh" label="Refresh" plain onPress={p.onRefresh} />}
+						</Box>
+						<Text dimColor wrap="truncate">
+							{p.pr.branch} · CI <Text color="success">✓{p.pr.checks.pass}</Text>{" "}
+							<Text color={p.pr.checks.fail ? "error" : undefined}>✗{p.pr.checks.fail}</Text>{" "}
+							<Text color={p.pr.checks.pending ? "warning" : undefined}>◌{p.pr.checks.pending}</Text>
+							{p.pr.checks.failing.length ? ` (${p.pr.checks.failing.join(", ")})` : ""} ·{" "}
+							{p.pr.state === "OPEN" ? p.pr.mergeable.toLowerCase() : p.pr.state.toLowerCase()}
+							{p.pr.reviewDecision ? ` · ${p.pr.reviewDecision.toLowerCase().replace(/_/g, " ")}` : ""}
+						</Text>
+					</Box>
+				)}
+			</Box>
 
 			{last && (
 				<Box flexDirection="column">
@@ -115,10 +156,36 @@ export function Lens(p: LensProps) {
 				</Box>
 			)}
 
+			{p.risk && <RiskCard ui={p.ui} risk={p.risk} result={p.result} pr={p.pr} />}
+
+			{p.findings.length > 0 && (
+				<Box flexDirection="column">
+					<Text dimColor>
+						REVIEW FINDINGS {open.length} open / {p.findings.length}
+					</Text>
+					{open.map((f) => (
+						<Box flexDirection="row" gap={1}>
+							<Button key={`f-${f.id}`} label="☐" plain onPress={() => p.onToggle(f.id)} />
+							<Text color={SEVERITY_COLOR[f.severity] ?? "text"}>{f.severity}</Text>
+							<Text wrap="wrap">
+								{f.file ? `${f.file}: ` : ""}
+								{f.text}
+							</Text>
+						</Box>
+					))}
+					{addressed > 0 && <Text dimColor>{addressed} addressed</Text>}
+					{p.triage.map((line) => (
+						<Text key={`t-${line}`} dimColor wrap="wrap">
+							{line}
+						</Text>
+					))}
+				</Box>
+			)}
+
 			<Box flexDirection="column">
 				<Text dimColor>PIPELINE{isShip ? "   ┃ = composed by ship" : ""}</Text>
 				{pipelineFor(step, p.isSetUp).map((s) => {
-					const st = stepState(s, p.run, p.visited);
+					const st = stepState(s, run, p.visited);
 					const [mark, color] = STEP_MARK[st];
 					const bar = isShip && SHIP_STEPS.includes(s) ? "┃" : " ";
 					let note = st === "skipped" ? "skipped" : st === "composed" ? "in ship" : "";
@@ -128,8 +195,7 @@ export function Lens(p: LensProps) {
 					if (s === "shape" && st === "todo") note = "optional";
 					if (s === "create-issue" && st === "done" && issue !== null) note = `#${issue}`;
 					if (st === "now" && isShip && s === "implement" && last?.state === "reviewing") note = "self-review";
-					if (s === "guard" && p.run && p.run.round > 0)
-						note = `round ${p.run.round}/${p.run.maxRounds || DEFAULT_ROUNDS}`;
+					if (s === "guard" && run.round > 0) note = `round ${run.round}/${run.maxRounds || DEFAULT_ROUNDS}`;
 					return (
 						<Text color={color}>
 							{" "}
@@ -139,62 +205,13 @@ export function Lens(p: LensProps) {
 					);
 				})}
 			</Box>
-			{p.pr && (
-				<Box flexDirection="column">
-					<Box flexDirection="row" justifyContent="space-between">
-						<Text dimColor>PULL REQUEST</Text>
-						{!p.pr.isDemo && <Button key="refresh" label="Refresh" plain onPress={p.onRefresh} />}
-					</Box>
-					{p.pr.isDemo ? (
-						<Text>
-							#{p.pr.number} {p.pr.title}
-						</Text>
-					) : (
-						<Link href={p.pr.url} label={`#${p.pr.number} ${p.pr.title}`} />
-					)}
-					<Text dimColor wrap="truncate">
-						{p.pr.branch} · {p.pr.state.toLowerCase()} · {p.pr.mergeable.toLowerCase()}
-						{p.pr.reviewDecision ? ` · ${p.pr.reviewDecision.toLowerCase().replace(/_/g, " ")}` : ""}
-					</Text>
-					<Text>
-						CI <Text color="success">✓{p.pr.checks.pass}</Text> <Text color="error">✗{p.pr.checks.fail}</Text>{" "}
-						<Text color="warning">◌{p.pr.checks.pending}</Text>
-						<Text dimColor>{p.pr.checks.failing.length ? `  failing: ${p.pr.checks.failing.join(", ")}` : ""}</Text>
-					</Text>
-				</Box>
-			)}
-
-			{p.findings.length > 0 && (
-				<Box flexDirection="column">
-					<Text dimColor>
-						REVIEW FINDINGS {open.length} open / {p.findings.length}
-					</Text>
-					{p.triage.map((line) => (
-						<Text key={`t-${line}`} dimColor wrap="wrap">
-							{line}
-						</Text>
-					))}
-					{p.findings.map((f) => (
-						<Box flexDirection="row" gap={1}>
-							<Button key={`f-${f.id}`} label={f.isDone ? "☑" : "☐"} plain onPress={() => p.onToggle(f.id)} />
-							<Text color={f.isDone ? "inactive" : (SEVERITY_COLOR[f.severity] ?? "text")}>{f.severity}</Text>
-							<Text dimColor={f.isDone} strikethrough={f.isDone} wrap="wrap">
-								{f.file ? `${f.file}: ` : ""}
-								{f.text}
-							</Text>
-						</Box>
-					))}
-				</Box>
-			)}
-
-			{p.risk && <RiskCard ui={p.ui} risk={p.risk} result={p.result} pr={p.pr} />}
 
 			{p.timeline.length > 1 && (
 				<Box flexDirection="column">
 					<Text dimColor>TIMELINE</Text>
 					{p.timeline.slice(-5).map((s) => (
 						<Text wrap="truncate">
-							<Text dimColor>{ago(p.now, s.at).padStart(4)} </Text>
+							<Text dimColor>{intoRun(run.startedAt, s.at).padStart(6)} </Text>
 							<Text color={STATE_COLOR[s.state] ?? "subtle"}>{s.state.padEnd(13)}</Text>
 							<Text dimColor>{s.detail}</Text>
 						</Text>
@@ -225,17 +242,20 @@ function RiskCard({ ui, risk, result, pr }: RiskCardProps) {
 				</Text>
 			)}
 			{result !== "" && <Text>Result: {result}</Text>}
-			{risk.bullets.map((b) => (
-				<Text dimColor={/→ ok|: ok$|: none$/.test(b)} wrap="wrap">
-					· {b}
-				</Text>
-			))}
 			{risk.lookAt.length > 0 && <Text bold>Where to look</Text>}
 			{risk.lookAt.map((l) => (
 				<Text color="warning" wrap="wrap">
 					→ {l}
 				</Text>
 			))}
+			{risk.bullets
+				.filter((b) => !isQuietRisk(b))
+				.map((b) => (
+					<Text wrap="wrap">· {b}</Text>
+				))}
+			{risk.bullets.some(isQuietRisk) && (
+				<Text dimColor>{risk.bullets.filter(isQuietRisk).length} checks with nothing to see</Text>
+			)}
 			{risk.revert !== "" && <Text color="error">Revert: {risk.revert}</Text>}
 		</Box>
 	);
@@ -271,7 +291,7 @@ export function ConfigView({ ui, config }: { ui: Ui; config: Config | null }) {
 						</Text>
 						<Text color={s.isSet ? "text" : "inactive"} wrap="wrap">
 							{"  "}
-							{s.isSet ? s.value : `default: ${s.fallback}`}
+							{s.isSet ? settingText(s.name, s.value) : `default: ${s.fallback}`}
 						</Text>
 					</Box>
 				))}

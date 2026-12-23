@@ -1,0 +1,236 @@
+/* The lens pane: sections stacked in a narrow side pane, the pipeline in monospace, Elanor's colors. */
+
+.lens {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding: var(--semantic-dimension-space-gap-large);
+	overflow-y: auto;
+	height: 100%;
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+.note {
+	padding: var(--semantic-dimension-space-gap-large);
+	color: var(--semantic-color-text-secondary);
+}
+
+.head,
+.block {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-width: 0;
+}
+
+.block {
+	padding-block-start: var(--semantic-dimension-space-gap-medium);
+	border-block-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.title {
+	font-weight: 600;
+}
+
+.label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--semantic-color-text-secondary);
+}
+
+.muted {
+	color: var(--semantic-color-text-secondary);
+}
+
+.tag {
+	margin-inline-start: var(--semantic-dimension-space-gap-small);
+	padding-inline: 0.4em;
+	border-radius: 0.4em;
+	font-size: 0.75rem;
+	font-weight: 500;
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	color: var(--semantic-color-text-secondary);
+}
+
+.state {
+	font-weight: 600;
+	margin-inline-end: 0.4em;
+}
+
+.active,
+.info {
+	color: var(--semantic-color-text-information);
+}
+
+.positive {
+	color: var(--semantic-color-text-positive);
+}
+
+.negative {
+	color: var(--semantic-color-text-negative);
+}
+
+.warning {
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.merged {
+	color: #8957e5;
+}
+
+.next {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-width: 0;
+}
+
+.command {
+	flex: 1 1 12rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-family: var(--semantic-font-family-code, ui-monospace, monospace);
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--semantic-color-text-information);
+}
+
+.pipeline,
+.findings,
+.timeline,
+.bullets {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+.step {
+	display: grid;
+	grid-template-columns: 1.2em 0.8em minmax(10rem, auto) 1fr;
+	gap: 0.4em;
+	font-family: var(--semantic-font-family-code, ui-monospace, monospace);
+	font-size: 0.8125rem;
+	color: var(--semantic-color-text-secondary);
+}
+
+.step > span:first-child {
+	text-align: center;
+}
+
+.step-now {
+	color: var(--semantic-color-text-information);
+	font-weight: 600;
+}
+
+.step-done {
+	color: var(--semantic-color-text-positive);
+}
+
+.step-stopped {
+	color: var(--semantic-color-text-negative);
+	font-weight: 600;
+}
+
+.finding {
+	display: grid;
+	grid-template-columns: auto auto 1fr;
+	align-items: baseline;
+	gap: 0.5em;
+	cursor: pointer;
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+
+.severity {
+	font-weight: 600;
+	font-size: 0.75rem;
+}
+
+.done {
+	color: var(--semantic-color-text-secondary);
+	text-decoration: line-through;
+}
+
+.timeline li {
+	display: grid;
+	grid-template-columns: 3.5em auto 1fr;
+	gap: 0.5em;
+	font-size: 0.8125rem;
+	overflow-wrap: anywhere;
+}
+
+.risk {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-gap-medium);
+	border-radius: 0.5rem;
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-warning);
+	font-size: 0.875rem;
+}
+
+.riskLow {
+	border-color: var(--semantic-color-border-positive);
+}
+
+.riskLow > .title:first-child {
+	color: var(--semantic-color-text-positive);
+}
+
+.riskReview > .title:first-child {
+	color: var(--semantic-color-text-on-secondary-fill-warning);
+}
+
+.bullets li::before {
+	content: "· ";
+}
+
+.link {
+	color: var(--semantic-color-text-link);
+	overflow-wrap: anywhere;
+}
+
+.actions {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-block-start: var(--semantic-dimension-space-gap-medium);
+	border-block-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+
+/* A row's time into the run, right-aligned so the rows' digits line up. */
+.timeline li > span:first-child {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+
+/* The PR under the run's head: its title, then one line of branch, CI, mergeability and review. */
+.pr {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+}
+
+/* Folded away: addressed findings, the checks behind a verdict. */
+.fold > summary {
+	cursor: pointer;
+	color: var(--semantic-color-text-secondary);
+	font-size: 0.875rem;
+}
+
+.fold[open] > summary {
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+}

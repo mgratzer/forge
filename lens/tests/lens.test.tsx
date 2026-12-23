@@ -1,8 +1,8 @@
 import type { On } from "claude-code";
 import { expect, mock, test } from "claude-code/testing";
 
-import * as model from "../hooks/model";
-import * as parse from "../hooks/parse";
+import * as model from "../hooks/model.ts";
+import * as parse from "../hooks/parse.ts";
 
 const pane = (requestId: string) =>
 	({
@@ -352,4 +352,63 @@ test("a run's step: land's own wait, a citation behind the run, and a read of se
 	expect(parse.skillStep("cat ~/s/forge-guard/SKILL.md; cat ~/s/forge-land/SKILL.md")).toBe(null);
 	expect(parse.skillStep("cat ~/s/forge-guard/SKILL.md ~/s/forge-guard/SKILL.md")).toBe("guard");
 	expect(parse.skillStep("cat ~/s/forge-ship/SKILL.md ~/s/forge-guard/SKILL.md")).toBe("guard");
+});
+
+test("times: a stage counts from its run's start, a span keeps its minutes past the hour", () => {
+	const start = 1_000_000;
+	expect(parse.intoRun(start, start)).toBe("+0s");
+	expect(parse.intoRun(start, start + 42_000)).toBe("+42s");
+	expect(parse.intoRun(start, start + 12 * 60_000)).toBe("+12m");
+	expect(parse.intoRun(start, start + 65 * 60_000)).toBe("+1h05");
+	expect(parse.ago(start + 2 * 3_600_000, start)).toBe("2h00");
+});
+
+test("overview: where a run came from, the risk lines worth a look, a setting as a sentence", () => {
+	const run = (skill: string, args: string) => model.startRun(model.EMPTY, skill, args, 0).run;
+	expect(parse.originOf(run("ship", "--guard 42"))).toEqual({ kind: "issue", number: 42 });
+	expect(parse.originOf(run("implement", "https://github.com/a/b/issues/7"))).toEqual({ kind: "issue", number: 7 });
+	expect(parse.originOf(run("ship", "plan/limits.md -- keep it small"))).toEqual({
+		kind: "plan",
+		path: "plan/limits.md",
+	});
+	expect(parse.originOf(run("ship", "--guard add a rate limit"))).toEqual({ kind: "text", text: "add a rate limit" });
+	expect(parse.originOf(run("land", "88"))).toEqual({ kind: "pr", number: 88 });
+	expect(parse.originOf(run("guard", ""))).toBe(null);
+	expect(parse.isQuietRisk("Size: 118 counted lines → ok")).toBe(true);
+	expect(parse.isQuietRisk("Deployment: none")).toBe(true);
+	expect(parse.isQuietRisk("Size: 412 counted lines → over 400")).toBe(false);
+	expect(parse.settingText("Auto-merge", "low-risk")).toContain("land merges");
+	expect(parse.settingText("Max guard rounds", "3")).toBe("3");
+});
+
+const GH_PR: model.GhPr = {
+	number: 88,
+	url: "https://github.com/acme/notes/pull/88",
+	title: "feat: limits",
+	headRefName: "feat/42-limits",
+	headRefOid: "3f9c2a1e8b",
+	state: "OPEN",
+	mergeable: "MERGEABLE",
+	reviewDecision: "",
+	statusCheckRollup: [],
+	body: "",
+};
+
+test("land on the PR a ship run opened continues its journey; a run on another PR starts over", () => {
+	let m = model.startRun(model.EMPTY, "ship", "--guard 42", 0);
+	m = model.applyStatus(m, "implementing", "Issue #42", 1);
+	m = model.withPr(m, { ...GH_PR, number: 88 }, 2);
+	m = model.applyStatus(m, "review-ready", "needs review", 3);
+	const land = model.startRun(m, "land", "88", 10);
+	expect(land.run?.skill).toBe("land");
+	expect(land.run?.startedAt).toBe(0);
+	expect(parse.originOf(land.run)).toEqual({ kind: "issue", number: 42 });
+	expect(land.pr?.number).toBe(88);
+	expect(land.timeline.map((s) => s.state)).toEqual(["start", "implementing", "review-ready", "start"]);
+	expect(land.visited).toContain("implement");
+	// the branch's PR, unnamed, is the same journey too
+	expect(model.startRun(m, "guard", "", 10).run?.startedAt).toBe(0);
+	const other = model.startRun(m, "land", "91", 10);
+	expect(other.run?.startedAt).toBe(10);
+	expect(other.pr).toBe(null);
 });

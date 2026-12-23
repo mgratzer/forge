@@ -1,6 +1,6 @@
 // Pure readers of forge's text contracts: the status line, reviewer findings,
 // the ## Risk section and the Unattended Shipping config.
-import type { Checks, Finding, Next, Pr, Risk, Run, Setting } from "../types";
+import type { Checks, Finding, Next, Origin, Pr, Risk, Run, Setting } from "../types/index.d.ts";
 
 export const PIPELINE: readonly string[] = [
 	"setup-project",
@@ -292,4 +292,56 @@ export function resultText(result: unknown): string {
 		for (const c of r.content) if (c && typeof c === "object" && typeof c.text === "string") parts.push(c.text);
 	}
 	return parts.join("\n");
+}
+
+// A span of time, short: 42s, 12m, 1h05 (minutes stay exact past the hour)
+export function span(ms: number): string {
+	const s = Math.max(0, Math.round(ms / 1000));
+	if (s < 60) return `${s}s`;
+	const m = Math.floor(s / 60);
+	return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`;
+}
+
+// How long ago something happened: 42s, 12m, 1h05
+export const ago = (now: number, at: number): string => span(now - at);
+
+// When a stage came, counted from the run's start, so the rows of one run tell apart
+// however long ago it ran: +0s, +12m, +1h05
+export const intoRun = (start: number, at: number): string => `+${span(at - start)}`;
+
+// Where a run came from: the origin it carries on from the run it continues, the Issue, plan
+// file or description ship and implement take, the PR the others name, or nothing named (the
+// branch's PR)
+export function originOf(run: Run | null): Origin | null {
+	if (!run) return null;
+	if (run.origin) return run.origin;
+	const n = argNumber(run.args);
+	if (!["ship", "implement"].includes(run.skill))
+		return n !== null && PR_INPUT.includes(run.skill) ? { kind: "pr", number: n } : null;
+	if (n !== null) return { kind: "issue", number: n };
+	const url = /\/issues\/(\d+)\b/.exec(run.args)?.[1];
+	if (url) return { kind: "issue", number: Number(url) };
+	// the input without flags: --guard, --unattended, --max-rounds <n>
+	const input = bareArgs(run.args)
+		.replace(/--max-rounds[ =]\S+/g, " ")
+		.replace(/(?:^|\s)--[\w-]+/g, " ")
+		.trim();
+	if (!input) return null;
+	return /^\S+\.md$/.test(input) || /^\S*\//.test(input)
+		? { kind: "plan", path: input }
+		: { kind: "text", text: input };
+}
+
+// The skills whose input is a PR
+const PR_INPUT = ["guard", "land", "address-pr-feedback", "review", "reflect"];
+
+// A risk line that needs no look: its check passed or found nothing
+export const isQuietRisk = (line: string): boolean => /→ ok\b|: ok$|: none$/.test(line);
+
+// A setting's value as a sentence where the bare value reads ambiguously: Auto-merge's
+// "low-risk" beside a risk verdict reads as a verdict
+export function settingText(name: string, value: string): string {
+	if (name === "Auto-merge" && /low-risk/i.test(value))
+		return `${value}: land merges a PR it judges low risk on its head`;
+	return value;
 }

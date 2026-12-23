@@ -1,7 +1,7 @@
 // Pure transitions of the forge lens's one model. Hooks apply them with
 // `update($, model, m => …)`; the effect loop in register.tsx does the rest.
-import type { Config, Finding, Model, Pr, Run, Stage } from "../types";
-import * as parse from "./parse";
+import type { Config, Finding, Model, Pr, Run, Stage } from "../types/index.d.ts";
+import * as parse from "./parse.ts";
 
 export const PANES = {
 	lens: { id: "forge-lens", title: "forge" },
@@ -54,7 +54,52 @@ export const lastState = (m: Model): Stage | null => {
 	return last && last.state !== "start" ? last : null;
 };
 
+// The skills that carry a PR on from the run before: guard, land and address-pr-feedback on
+// its PR, or on the branch's when they name none
+const CONTINUING = ["guard", "land", "address-pr-feedback"];
+
+// The PR the model knows: the one read, else the one asked for
+const knownPr = (m: Model): number | null => m.pr?.number ?? m.want.pr;
+
+// Whether a new run of `skill` continues the run before on the same PR, so the lens keeps
+// where it came from, what it went through and the PR instead of starting over
+function continues(m: Model, skill: string, args: string): boolean {
+	if (!m.run || m.run.isDemo || !CONTINUING.includes(skill)) return false;
+	const known = knownPr(m);
+	const n = parse.argNumber(args);
+	return known !== null && (n === null || n === known);
+}
+
+// The next step on a PR the run before brought here (`continues`): the journey's start, origin,
+// steps, timeline, findings and PR stay; the new step starts in the timeline
+function continueRun(m: Model, skill: string, args: string, now: number): Model {
+	const prev = m.run as Run;
+	const max = /--max-rounds (\d+)/.exec(args)?.[1];
+	const run: Run = {
+		skill,
+		args,
+		startedAt: prev.startedAt,
+		phase: skill,
+		round: 0,
+		maxRounds: max ? Number(max) : 0,
+		terminal: null,
+		isDemo: false,
+		origin: parse.originOf(prev),
+	};
+	const started: Model = {
+		...m,
+		run,
+		timeline: [...m.timeline, { state: "start", detail: parse.runLabel(skill, args), at: now }].slice(-40),
+		result: "",
+		next: null,
+		isBandHidden: false,
+		demo: null,
+	};
+	return visit(askPr(started, knownPr(m)), parse.currentStep(run));
+}
+
 export function startRun(m: Model, skill: string, args: string, now: number, isDemo = false): Model {
+	if (!isDemo && continues(m, skill, args)) return continueRun(m, skill, args, now);
 	const max = /--max-rounds (\d+)/.exec(args)?.[1];
 	const run: Run = {
 		skill,

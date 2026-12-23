@@ -1,8 +1,8 @@
 // A scripted forge-ship --guard run fed through the same transitions real
 // events take, so every view can be tried without spending a real run.
-import type { Model } from "../types";
-import * as model from "./model";
-import * as parse from "./parse";
+import type { Model } from "../types/index.d.ts";
+import * as model from "./model.ts";
+import * as parse from "./parse.ts";
 
 const STEP_MS = 2500;
 

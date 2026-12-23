@@ -71,3 +71,33 @@ jobs:
 
       - name: Test lens
         run: claude plugin test .
+
+  pi-roam:
+    name: Pi Roam plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pi-roam
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The oldest Node the plugin promises to run on (engines in its package.json).
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.15.1
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # TypeScript, Biome and `pi-roam plugin check`
+      - name: Check
+        run: npm run check
+
+      # The browser test needs a Chromium and skips without one
+      - name: Test
+        run: npm test

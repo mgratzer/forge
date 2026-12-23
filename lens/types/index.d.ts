@@ -9,7 +9,18 @@ export type Run = {
 	maxRounds: number;
 	terminal: string | null;
 	isDemo: boolean;
+	// where the first run of a PR's journey came from, kept by the runs that continue it
+	// (a model stored before this field existed has none)
+	origin?: Origin | null;
 };
+
+// Where a run came from: the Issue, plan file or description ship and implement take, or the PR
+// the others name
+export type Origin =
+	| { kind: "issue"; number: number }
+	| { kind: "plan"; path: string }
+	| { kind: "text"; text: string }
+	| { kind: "pr"; number: number };
 
 export type Checks = { pass: number; fail: number; pending: number; failing: string[] };
 
