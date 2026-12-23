@@ -19,7 +19,10 @@ jobs:
       - name: Conventional commit
         env:
           TITLE: ${{ github.event.pull_request.title }}
-        run: grep -qE '^(feat|fix|docs|refactor|test|chore|perf)(\([a-z0-9-]+\))?: .+' <<<"$TITLE" || { echo "not <type>(<scope>): <description>: $TITLE"; exit 1; }
+        # A block scalar: ": " in a plain one makes the whole file invalid, and then no check runs.
+        run: |
+          grep -qE '^(feat|fix|docs|refactor|test|chore|perf)(\([a-z0-9-]+\))?: .+' <<<"$TITLE" ||
+            { echo "not <type>(<scope>): <description>: $TITLE"; exit 1; }
 
   skills:
     name: Skills
