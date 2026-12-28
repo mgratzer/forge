@@ -239,3 +239,17 @@ for (const field of summaryFields(read("skills/forge-land/SKILL.md"))) {
 			`### Land does not name forge-land's "**${field}:**"; copy that field name into the line`,
 		);
 }
+
+// Pi Roam's env.exec timeout is seconds. Claude Code's process.run uses timeoutMs, so a
+// copied 20_000 waits hours. Keep the value under 1000 and name it in seconds.
+{
+	const path = "pi-roam/server.ts";
+	const text = read(path);
+	if (/\bTIMEOUT_MS\b|\btimeoutMs\b/.test(text))
+		problem(path, "env.exec timeout is seconds: use TIMEOUT_SECONDS, not milliseconds");
+	for (const [, raw = ""] of text.matchAll(/\btimeout:\s*([0-9_]+)/g)) {
+		const seconds = Number(raw.replaceAll("_", ""));
+		if (seconds >= 1000)
+			problem(path, `env.exec timeout is seconds, so ${raw} waits ${seconds} seconds; 20 seconds is 20, not 20_000`);
+	}
+}
