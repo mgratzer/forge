@@ -154,12 +154,12 @@ for (const path of markdown) {
 
 // --- Pi Roam ----------------------------------------------------------------------------
 
-// Both lenses ask gh pr view for the same --json fields. The list lives on GhPr in model.ts.
-if (!/export const PR_FIELDS\s*=\s*"number,url,/.test(read("lens/hooks/model.ts")))
-	problem("lens/hooks/model.ts", "export PR_FIELDS, the gh pr view --json list GhPr reads");
-for (const path of ["lens/hooks/register.tsx", "pi-roam/server.ts"])
-	if (/"number,url,title,headRefName/.test(read(path)))
-		problem(path, "use PR_FIELDS from lens/hooks/model.ts; a second copy of the --json list drifts");
+// `claude plugin test` at the repository root runs every *.test.ts under it, including
+// pi-roam's. Name those tests *.spec.ts so the lens runner never collects them.
+for (const path of execFileSync("git", ["ls-files", "pi-roam"], { cwd: root, encoding: "utf8" })
+	.split("\n")
+	.filter((f) => /\.test\.tsx?$/.test(f)))
+	problem(path, "pi-roam tests are *.spec.ts: claude plugin test runs every *.test.ts under the repository root");
 
 // --- Workflows --------------------------------------------------------------------------
 
@@ -175,6 +175,13 @@ for (const path of execFileSync("git", ["ls-files", ".github/workflows"], { cwd:
 				problem(path, `line ${i + 1}: a plain \`run:\` holds ": ", which GitHub cannot parse; use a block scalar`);
 		});
 }
+
+// Both lenses ask gh pr view for the same --json fields. The list lives on GhPr in model.ts.
+if (!/export const PR_FIELDS\s*=\s*"number,url,/.test(read("lens/hooks/model.ts")))
+	problem("lens/hooks/model.ts", "export PR_FIELDS, the gh pr view --json list GhPr reads");
+for (const path of ["lens/hooks/register.tsx", "pi-roam/server.ts"])
+	if (/"number,url,title,headRefName/.test(read(path)))
+		problem(path, "use PR_FIELDS from lens/hooks/model.ts; a second copy of the --json list drifts");
 
 // --- Facts docs repeat ------------------------------------------------------------------
 
