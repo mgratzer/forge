@@ -32,6 +32,7 @@ import { homeTargets, installSkills, repositorySkills } from "./skills-install.t
 // The fields model.ts's GhPr reads
 const PR_FIELDS = "number,url,title,headRefName,headRefOid,state,mergeable,reviewDecision,statusCheckRollup,body";
 
+// exec takes seconds
 const TIMEOUT_SECONDS = 20;
 const STDOUT_MAX = 1024 * 1024;
 
