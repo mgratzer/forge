@@ -26,11 +26,9 @@ import type { LocationInput } from "@earendil-works/pi-roam/v1/harness";
 import { callerOfPrincipal, type ExecutionEnv, givesTo, placedFolder, Things } from "@earendil-works/pi-roam/v1/server";
 import { MachineConnections, type MachineKeep, reachMachine } from "@earendil-works/pi-roam/v1/server/environments";
 import { placeReachNow } from "@earendil-works/pi-roam/v1/server/files";
+import { PR_FIELDS } from "../lens/hooks/model.ts";
 import { ForgeLens, type Project, type PrRead } from "./contract.ts";
 import { homeTargets, installSkills, repositorySkills } from "./skills-install.ts";
-
-// The fields model.ts's GhPr reads
-const PR_FIELDS = "number,url,title,headRefName,headRefOid,state,mergeable,reviewDecision,statusCheckRollup,body";
 
 // exec takes seconds
 const TIMEOUT_SECONDS = 20;

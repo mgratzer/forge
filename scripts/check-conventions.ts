@@ -185,6 +185,13 @@ for (const path of execFileSync("git", ["ls-files", ".github/workflows"], { cwd:
 		});
 }
 
+// Both lenses ask gh pr view for the same --json fields. The list lives on GhPr in model.ts.
+if (!/export const PR_FIELDS\s*=\s*"number,url,/.test(read("lens/hooks/model.ts")))
+	problem("lens/hooks/model.ts", "export PR_FIELDS, the gh pr view --json list GhPr reads");
+for (const path of ["lens/hooks/register.tsx", "pi-roam/server.ts"])
+	if (/"number,url,title,headRefName/.test(read(path)))
+		problem(path, "use PR_FIELDS from lens/hooks/model.ts; a second copy of the --json list drifts");
+
 // --- Facts docs repeat ------------------------------------------------------------------
 
 const agents = read("AGENTS.md");
