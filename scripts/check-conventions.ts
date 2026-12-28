@@ -152,6 +152,15 @@ for (const path of markdown) {
 		});
 }
 
+// --- Pi Roam ----------------------------------------------------------------------------
+
+// `claude plugin test` at the repository root runs every *.test.ts under it, including
+// pi-roam's. Name those tests *.spec.ts so the lens runner never collects them.
+for (const path of execFileSync("git", ["ls-files", "pi-roam"], { cwd: root, encoding: "utf8" })
+	.split("\n")
+	.filter((f) => /\.test\.tsx?$/.test(f)))
+	problem(path, "pi-roam tests are *.spec.ts: claude plugin test runs every *.test.ts under the repository root");
+
 // --- Workflows --------------------------------------------------------------------------
 
 // A plain YAML scalar that holds ": " makes the whole file unreadable: GitHub then runs none
