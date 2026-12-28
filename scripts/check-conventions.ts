@@ -161,6 +161,15 @@ for (const path of execFileSync("git", ["ls-files", "pi-roam"], { cwd: root, enc
 	.filter((f) => /\.test\.tsx?$/.test(f)))
 	problem(path, "pi-roam tests are *.spec.ts: claude plugin test runs every *.test.ts under the repository root");
 
+// The Pi Roam plugin imports the lens's pure modules. A copy under pi-roam/ drifts from lens/.
+const LENS_COPIES = new Set(["parse.ts", "model.ts", "demo.ts", "types.ts", "index.d.ts"]);
+for (const path of execFileSync("git", ["ls-files", "pi-roam"], { cwd: root, encoding: "utf8" })
+	.split("\n")
+	.filter(Boolean)) {
+	if (LENS_COPIES.has(basename(path)))
+		problem(path, "import this from lens/; a copy under pi-roam/ drifts from the Claude Code lens");
+}
+
 // --- Workflows --------------------------------------------------------------------------
 
 // A plain YAML scalar that holds ": " makes the whole file unreadable: GitHub then runs none
