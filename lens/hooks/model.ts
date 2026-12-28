@@ -230,6 +230,9 @@ export type GhPr = {
 	body: string | null;
 };
 
+export const PR_FIELDS =
+	"number,url,title,headRefName,headRefOid,state,mergeable,reviewDecision,statusCheckRollup,body";
+
 // `gh pr view --json` output, or null when the call failed or printed something else
 export function ghPr(ran: { exitCode: number; stdout: string } | null): GhPr | null {
 	if (ran?.exitCode !== 0) return null;

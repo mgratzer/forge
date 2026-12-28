@@ -11,7 +11,6 @@ const state = atom({ plugin: "forge", key: "model" } as const, model.EMPTY);
 const nudged = atom({ plugin: "forge", key: "nudged" } as const, []);
 
 const { lens: LENS, config: CONFIG } = model.PANES;
-const PR_FIELDS = "number,url,title,headRefName,headRefOid,state,mergeable,reviewDecision,statusCheckRollup,body";
 const TICK_MS = 1000;
 
 export const register: Register = (on) => {
@@ -73,7 +72,7 @@ export const register: Register = (on) => {
 								: x,
 						);
 					}
-					const argv = ["gh", "pr", "view", ...(target ? [String(target)] : []), "--json", PR_FIELDS];
+					const argv = ["gh", "pr", "view", ...(target ? [String(target)] : []), "--json", model.PR_FIELDS];
 					const ran = await $.process.run(argv, { cwd: await $.session.cwd(), timeoutMs: 20_000 }).catch(() => null);
 					const data = model.ghPr(ran);
 					if (data) {
