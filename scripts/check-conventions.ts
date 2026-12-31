@@ -227,6 +227,26 @@ for (const path of [...markdown, ".github/workflows/checks.yml"])
 	for (const [, version] of read(path).matchAll(/@biomejs\/biome@([\d.]+)/g))
 		if (version !== biome) problem(path, `Biome ${version}, biome.json has ${biome}`);
 
+// One Node floor for the Pi Roam plugin: `engines` in its package.json. Its CI job runs that
+// version, so the promise is tested, and AGENTS.md repeats it beside the plugin's commands.
+{
+	const floor = /^>=([\d.]+)$/.exec(JSON.parse(read("pi-roam/package.json")).engines?.node ?? "")?.[1] ?? "";
+	if (!floor) problem("pi-roam/package.json", 'engines.node is not ">=<version>"');
+	const job =
+		read(".github/workflows/checks.yml")
+			.split(/^ {2}pi-roam:$/m)[1]
+			?.split(/^ {2}\S/m)[0] ?? "";
+	const tested = /node-version: (\S+)/.exec(job)?.[1] ?? "";
+	if (tested !== floor)
+		problem(
+			".github/workflows/checks.yml",
+			`the pi-roam job runs Node ${tested || "(none)"}, pi-roam/package.json promises ${floor}; set node-version to ${floor}`,
+		);
+	const said = /Pi Roam plugin \(Node ([\d.]+)\+\)/.exec(agents)?.[1] ?? "";
+	if (said !== floor)
+		problem("AGENTS.md", `says the Pi Roam plugin needs Node ${said || "(none)"}+, pi-roam/package.json has ${floor}`);
+}
+
 // Ship's summary is where a guard run reports land. Name each of land's fields there.
 const outputFence = (text: string): string => {
 	const after = text.split(/^## Output Format$/m)[1] ?? "";
