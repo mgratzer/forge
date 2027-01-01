@@ -152,6 +152,21 @@ for (const path of markdown) {
 		});
 }
 
+// bash 3.2, macOS's /bin/bash, cannot parse a here-document inside $( ) once its text holds an
+// apostrophe. Feed the text on stdin instead: `gh issue create --body-file - <<'EOF'`.
+const HEREDOC_IN_SUBSTITUTION = /\$\([^)]*(?<!<)<<(?!<)/;
+for (const path of markdown) {
+	read(path)
+		.split("\n")
+		.forEach((line, i) => {
+			if (HEREDOC_IN_SUBSTITUTION.test(line))
+				problem(
+					path,
+					`line ${i + 1}: a here-document inside $( ) breaks bash 3.2 when its text holds an apostrophe; pass the text on stdin (--body-file - <<'EOF')`,
+				);
+		});
+}
+
 // --- Pi Roam ----------------------------------------------------------------------------
 
 // `claude plugin test` at the repository root runs every *.test.ts under it, including
